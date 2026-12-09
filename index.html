@@ -253,13 +253,15 @@ function option(){
   if(ringsOn){s.push({type:'lines',coordinateSystem:'geo',polyline:true,silent:true,zlevel:2,lineStyle:{color:ring_,width:1,type:'dashed',opacity:.45},data:[1,3,5,10,20].map(k=>({coords:ring(H.lat,H.lng,k)}))});
     s.push({type:'scatter',coordinateSystem:'geo',silent:true,zlevel:2,symbolSize:0,label:{show:true,formatter:'{b}',color:ring_,fontSize:11,position:'top'},data:[1,3,5,10,20].map(k=>({name:k+' km',value:[H.lng,H.lat+k/110.57]}))});}
   for(const [c,[color]] of Object.entries(CATS)){
-    const tr=c==='Transport',data=mapped().filter(it=>it.cat===c&&(!mapCat||mapCat===c||(mapCat==='saved'&&want.has(key(it))))).map(it=>{
-      const sel=cardIt&&key(cardIt)===key(it),fav=want.has(key(it));
+    const tr=c==='Transport',data=mapped().filter(it=>it.cat===c&&onMap(it)).map(it=>{
+      const sel=cardIt&&key(cardIt)===key(it),fav=want.has(key(it)),L=LAB[key(it)];
       return{name:it.name,value:[it.lng,it.lat],it,symbolSize:tr?24:sel?20:fav?15:12,
+        label:L?{show:true,formatter:L.t,position:'inside',offset:[L.dx,L.dy],align:L.al,verticalAlign:L.va,fontWeight:sel?'bold':'normal'}:{show:tr},
         itemStyle:it.approx?{color:panel,borderColor:color,borderWidth:2.4}:{color,borderColor:sel?ink:fav?acc:panel,borderWidth:sel?3:fav?2.4:1.4}};});
     s.push({type:'scatter',name:c,coordinateSystem:'geo',zlevel:3,symbol:tr?PLANE:'circle',data,
-      label:{show:true,formatter:'{b}',position:'right',fontSize:11,color:ink,textBorderColor:panel,textBorderWidth:3},labelLayout:tr?{}:{hideOverlap:true}});
+      label:{show:false,formatter:'{b}',position:'right',fontSize:11,color:ink,textBorderColor:panel,textBorderWidth:3}});
   }
+  if(LEAD.length)s.push({type:'lines',coordinateSystem:'geo',silent:true,zlevel:2,lineStyle:{color:muted,width:1,opacity:.7},data:LEAD.map(c=>({coords:c}))});
   if(route){const [a,b]=route,d=distInfo(a,b);
     s.push({type:'lines',coordinateSystem:'geo',zlevel:5,silent:true,lineStyle:{color:acc,width:3.5},effect:{show:true,period:3,symbol:'circle',symbolSize:7,color:acc,trailLength:0},data:[{coords:[[a.lng,a.lat],[b.lng,b.lat]]}]});
     s.push({type:'scatter',coordinateSystem:'geo',zlevel:6,silent:true,symbolSize:18,itemStyle:{color:panel,borderColor:acc,borderWidth:3.5},label:{show:true,position:'top',fontWeight:'bold',color:ink,textBorderColor:panel,textBorderWidth:3,formatter:'{b}'},data:[{name:'A',value:[a.lng,a.lat]},{name:'B',value:[b.lng,b.lat]}]});
@@ -271,10 +273,46 @@ function option(){
       emphasis:{disabled:true},select:{disabled:true},regions:['渝中区','江北区','南岸区','沙坪坝区','九龙坡区','渝北区','大渡口区'].map(n=>({name:n,itemStyle:{areaColor:css('--core')}})),
       label:{show:true,color:muted,fontSize:11,opacity:.75}},series:s};
 }
-function drawMap(keep=true){const o=option();if(keep&&chart.getOption()){const g=chart.getOption().geo[0];o.geo.center=g.center;o.geo.zoom=g.zoom;}chart.setOption(o,{replaceMerge:['series']});}
+function drawMap(keep=true,fromLayout=false){const o=option();if(keep&&chart.getOption()){const g=chart.getOption().geo[0];o.geo.center=g.center;o.geo.zoom=g.zoom;}chart.setOption(o,{replaceMerge:['series']});if(!fromLayout)sched(60);}
+/* ---- label placement: every pin stays at its true spot; each label tries 8 spots
+   around its pin, then farther out with a thin leader line, and is only left off
+   when there is truly no room (zoom in to see it). ---- */
+let LAB={},LEAD=[];
+const onMap=it=>!mapCat||mapCat===it.cat||(mapCat==='saved'&&want.has(key(it)));
+function shortName(n){let s=String(n).replace(/[（(][^）)]*[）)]/g,'').trim();if(/[\u4e00-\u9fff]/.test(s))s=s.replace(/\s+[A-Za-z][\w .'&!-]*$/,'').trim();return s.length>12?s.slice(0,11)+'…':s||String(n);}
+const mctx=document.createElement('canvas').getContext('2d');
+function sched(ms=150){clearTimeout(sched.t);sched.t=setTimeout(relayout,ms);}
+function relayout(){
+  if(!chart||!P)return;
+  mctx.font='11px -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif';
+  const W=chart.getWidth(),fr=free(),top=fr.top,bot=fr.bottom,px=ll=>chart.convertToPixel({geoIndex:0},ll);
+  const pts=mapped().filter(it=>onMap(it)&&it.cat!=='Transport').map(it=>{const p=px([it.lng,it.lat]);return{it,x:p[0],y:p[1]};}).filter(o=>o.x>-10&&o.x<W+10&&o.y>top-10&&o.y<bot+10);
+  const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+  const obst=pts.map(o=>({x:o.x-7,y:o.y-7,w:14,h:14}));
+  const hp=px([HOTEL.lng,HOTEL.lat]);obst.push({x:hp[0]-14,y:hp[1]-38,w:28,h:42},{x:hp[0]-24,y:hp[1]-58,w:48,h:18});
+  const sideBtns={x:W-64,y:bot-110,w:64,h:120};obst.push(sideBtns);
+  const prio=o=>(cardIt&&key(cardIt)===key(o.it)?1e6:0)+(want.has(key(o.it))?1e4:0)+(o.it.rating||0)*100-(o.it.km||0);
+  pts.sort((a,b)=>prio(b)-prio(a));
+  const near=[[10,0,'left','middle'],[-10,0,'right','middle'],[0,-10,'center','bottom'],[0,10,'center','top'],[8,-8,'left','bottom'],[8,8,'left','top'],[-8,-8,'right','bottom'],[-8,8,'right','top']];
+  const far=[];for(const R of [24,38,54])for(const a of [0,180,-45,45,-135,135,-90,90]){const t=a*Math.PI/180,dx=Math.round(R*Math.cos(t)),dy=Math.round(R*Math.sin(t));
+    far.push([dx,dy,Math.abs(dx)<4?'center':dx>0?'left':'right',Math.abs(dy)<4?'middle':dy>0?'top':'bottom',1]);}
+  const placed=[],lead=[];LAB={};
+  for(const o of pts){
+    const t=shortName(o.it.name),w=mctx.measureText(t).width+6,h=15;
+    for(const [dx,dy,al,va,isFar] of near.concat(far)){
+      const x=o.x+dx,y=o.y+dy,r={x:al==='left'?x:al==='right'?x-w:x-w/2,y:va==='top'?y:va==='bottom'?y-h:y-h/2,w,h};
+      if(r.x<4||r.x+r.w>W-4||r.y<top||r.y+r.h>bot)continue;
+      if(placed.some(q=>ov(q,r))||obst.some(q=>ov(q,r)))continue;
+      placed.push(r);LAB[key(o.it)]={t,dx,dy,al,va};
+      if(isFar){const a=chart.convertFromPixel({geoIndex:0},[o.x+dx*.25,o.y+dy*.25]),b=chart.convertFromPixel({geoIndex:0},[o.x+dx*.85,o.y+dy*.85]);lead.push([a,b]);}
+      break;
+    }
+  }
+  LEAD=lead;drawMap(true,true);
+}
 function free(){const top=$('mtop').getBoundingClientRect().bottom+8,tb=innerHeight-$('pcard').getBoundingClientRect().top;
   const bottom=innerHeight-(document.body.classList.contains('carded')?Math.max(tb,200):128);return{top,bottom,left:10,right:innerWidth-10};}
-function centerAt(lng,lat,zoom){chart.setOption({geo:{center:[lng,lat],zoom}});requestAnimationFrame(()=>{const f=free(),cx=(f.left+f.right)/2,cy=(f.top+f.bottom)/2,W=chart.getWidth(),H=chart.getHeight();
+function centerAt(lng,lat,zoom){chart.setOption({geo:{center:[lng,lat],zoom}});sched(450);requestAnimationFrame(()=>{const f=free(),cx=(f.left+f.right)/2,cy=(f.top+f.bottom)/2,W=chart.getWidth(),H=chart.getHeight();
   const p=chart.convertToPixel({geoIndex:0},[lng,lat]),c=chart.convertFromPixel({geoIndex:0},[p[0]+(W/2-cx),p[1]+(H/2-cy)]);if(c&&isFinite(c[0]))chart.setOption({geo:{center:c}});});}
 function fit(pts,max=120){if(!pts.length)return;const g=chart.getOption().geo[0],px=pts.map(p=>chart.convertToPixel({geoIndex:0},[p.lng,p.lat]));
   const xs=px.map(p=>p[0]),ys=px.map(p=>p[1]),dx=Math.max(...xs)-Math.min(...xs)||1,dy=Math.max(...ys)-Math.min(...ys)||1,f=free();
@@ -443,9 +481,10 @@ Promise.all(['places.json','districts.json','rivers.json'].map(u=>fetch(u).then(
     what:'Your base for the trip. Every distance in the app is measured from here.',area:'民生路329号 渝海大厦3楼, 解放碑, 渝中区'};
   echarts.registerMap('cq',dist);chart=echarts.init($('map'),null,{renderer:'canvas'});
   mapChips();listChips();updBadge();drawMap(false);setTimeout(GO.hotel,30);
+  chart.on('georoam',()=>sched(160));
   chart.on('click',p=>{if(p.data&&p.data.it)showCard(p.data.it);else if(p.data&&p.data.hotel)showCard(HOTEL);});
   chart.getZr().on('click',e=>{if(!e.target&&cardIt)closeCard();});
-  addEventListener('resize',()=>chart.resize());
+  addEventListener('resize',()=>{chart.resize();sched(200);});
   document.querySelectorAll('.tabbar [data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeCard();GO[b.dataset.go]();});
   $('bHotel').onclick=()=>GO.hotel();$('bRings').onclick=()=>{ringsOn=!ringsOn;$('bRings').setAttribute('aria-pressed',ringsOn);drawMap();};
