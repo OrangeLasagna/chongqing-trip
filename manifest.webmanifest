@@ -1,0 +1,16 @@
+{
+ "name": "重庆 Trip · Jason & Stephanie",
+ "short_name": "重庆 Trip",
+ "description": "Our Chongqing wishlist on one map: food, bars, sights, distances, saved places and taxi cards.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#7acafd",
+ "theme_color": "#f6f3ee",
+ "icons": [
+  {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

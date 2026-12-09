@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>重庆 Trip</title>
+<meta name="claude:search" content="A phone-first trip app for a Chongqing holiday: every wishlist place on one zoomable map with a bottom tab bar for Map, List, Distance and Saved. Tap a place for details, directions in Amap, a large-text card to show taxi drivers, and hearts or ticks to keep a want-to-go and been-there list. Works like a travel guide app or a saved-places map.">
+<!-- Home-screen app metadata: used by Safari when this page is the page being added -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="重庆 Trip">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="重庆 Trip · Jason &amp; Stephanie">
+<meta property="og:description" content="Our Chongqing wishlist on one map: food, bars, sights, distances and taxi cards.">
+<meta property="og:image" content="https://orangelasagna.github.io/chongqing-trip/icons/share.png">
+<meta property="og:type" content="website">
+<style>
+/* VOICE: a calm, native-feeling travel app for two friends on the road.
+   IDEA: a pocket city guide — the map is the page, tabs at the thumb.
+   PICTURE: the map itself, full bleed; cards and sheets rise from the bottom.
+   COLOUR and TYPE: hotpot red accent on warm paper / night slate; system SF + PingFang.
+   LAYOUT: full-screen map, iOS tab bar, large-title pages, bottom sheets. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f3ee,#16181b); --panel:light-dark(#ffffff,#202327); --sunk:light-dark(#efebe4,#2a2e33);
+  --ink:light-dark(#1d1f22,#ecebe7); --muted:light-dark(#6c6f75,#9ca0a7); --line:light-dark(#e3ded5,#33373d);
+  --accent:light-dark(#c2361f,#f07a5f); --accent-ink:#fff; --good:light-dark(#2f8a4c,#5fc27f);
+  --land:light-dark(#ece7de,#22262b); --core:light-dark(#e2dbcd,#2a2f35); --river:light-dark(#7fb0dc,#3d6e9c);
+  --shadow:0 8px 28px rgba(0,0,0,.16); --tabh:58px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input,a{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:600;text-decoration:none;text-align:center}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.soft{background:var(--sunk);border-color:transparent}
+.btn[aria-pressed=true].heart{color:var(--accent);border-color:var(--accent)}
+.btn[aria-pressed=true].tick{color:var(--good);border-color:var(--good)}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.dot.hollow{background:transparent!important;border:2.5px solid}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#map{position:fixed;inset:0;touch-action:none}
+.mtop{position:fixed;left:0;right:0;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 8px) 12px 0;pointer-events:none}
+.mtop>*{pointer-events:auto}
+.sbar{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 14px;border:0;border-radius:15px;background:var(--panel);box-shadow:var(--shadow);color:var(--muted);text-align:left;font-size:16px}
+.sbar b{color:var(--ink);font-weight:700}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:9px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.chip .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true] .n{color:inherit;opacity:.65}
+.mside{position:fixed;right:12px;z-index:4;display:flex;flex-direction:column;gap:8px;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transition:bottom .25s}
+.mside button{width:46px;height:46px;border-radius:14px;border:0;background:var(--panel);box-shadow:var(--shadow);font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1.05}
+.mside button[aria-pressed=false]{color:var(--muted)}
+.mquick{position:fixed;left:12px;right:70px;z-index:4;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transition:bottom .25s}
+.mquick::-webkit-scrollbar{display:none}
+.mquick button{flex:none;height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--panel);box-shadow:var(--shadow);font-size:13px;font-weight:600}
+body.carded .mside,body.carded .mquick{bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 186px)}
+.pcard{position:fixed;left:10px;right:10px;z-index:6;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 10px);background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:14px 14px 12px;transform:translateY(130%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.pcard.on{transform:none}
+.pcard .cat{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.pcard h3{margin:3px 40px 4px 0;font-size:19px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .meta{font-size:14px;color:var(--muted);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .row3{display:grid;grid-template-columns:1fr 1fr 52px;gap:8px}
+.pcard .x{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:var(--sunk);font-size:15px}
+.install{position:fixed;left:12px;right:12px;z-index:7;top:calc(env(safe-area-inset-top) + 108px);background:var(--panel);border-radius:18px;box-shadow:var(--shadow);padding:14px 14px 12px}
+.install b{display:block;font-size:16px;margin-bottom:4px}
+.install ol{margin:6px 0 10px;padding-left:20px;font-size:14px;line-height:1.6}
+.install .share{display:inline-block;width:18px;height:18px;vertical-align:-3px}
+.install .row{display:flex;gap:8px}
+.install .row .btn{flex:1;min-height:40px;font-size:14px}
+</style>
+<div id="map" role="img" aria-label="Map of Chongqing with every wishlist place"></div>
+<div class="mtop" id="mtop">
+  <button class="sbar" id="sbar"><b>重庆</b> Search places, dishes, areas</button>
+  <div class="chips" id="mchips" role="toolbar" aria-label="Show one category on the map"></div>
+</div>
+<div class="mquick" id="mquick">
+  <button data-go="hotel">Hotel</button><button data-go="gyq">Guanyinqiao</button><button data-go="zw">紫薇路 bars</button><button data-go="nb">Nanbin Rd</button><button data-go="air">Airport</button><button data-go="all">Everything</button>
+</div>
+<div class="mside" id="mside">
+  <button id="bRings" aria-pressed="true" aria-label="Distance rings">km<br>rings</button>
+  <button id="bHotel" aria-label="Back to the hotel">Hotel</button>
+</div>
+<div class="pcard" id="pcard" aria-live="polite"></div>
+<div class="install" id="install" hidden>
+  <img src="icons/icon-192.png" alt="" width="52" height="52" style="float:right;border-radius:12px;margin:0 0 6px 10px"><b>Add this to your Home Screen</b>
+  <span style="font-size:14px;color:var(--muted)">It opens full screen like an app, and works offline once opened.</span>
+  <ol><li>Tap <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <b style="display:inline">Share</b> in Safari's toolbar</li><li>Scroll down, tap <b style="display:inline">Add to Home Screen</b></li><li>Tap <b style="display:inline">Add</b></li></ol>
+  <div class="row"><button class="btn soft" id="instLater">Later</button><button class="btn pri" id="instDone">Done, hide this</button></div>
+</div>
+
+<style>
+.page{position:fixed;left:0;right:0;top:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));z-index:8;background:var(--bg);display:flex;flex-direction:column}
+.phead{padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;flex:none}
+.phead h1{font-size:32px;line-height:1.1;margin:4px 0 10px;letter-spacing:-.01em}
+.phead .sub{color:var(--muted);font-size:14px;margin:-6px 0 10px}
+.pbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:24px}
+.search{display:flex;align-items:center;gap:8px;height:44px;border-radius:12px;background:var(--sunk);padding:0 12px}
+.search input{flex:1;border:0;background:transparent;font-size:16px;outline:none;height:42px}
+.search button{border:0;background:none;color:var(--muted);width:30px;height:30px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sunk);border-radius:11px;padding:3px;gap:3px;margin-top:10px}
+.seg button{height:34px;border:0;border-radius:9px;background:transparent;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.lchips{padding:10px 16px 2px;margin:0}
+.group{margin:10px 12px 0;background:var(--panel);border-radius:16px;overflow:hidden}
+.gh{padding:16px 16px 4px;font-size:13px;color:var(--muted);font-weight:600}
+.item{display:grid;grid-template-columns:12px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 4px 10px 14px;min-height:62px;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.group .item:first-child{border-top:0}
+.item .nm{font-weight:600;line-height:1.3;font-size:16px}
+.item .sm{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.item .km{text-align:right;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.item .km b{display:block;color:var(--ink);font-size:15px}
+.hbtn{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--muted)}
+.hbtn svg{width:22px;height:22px}
+.hbtn[aria-pressed=true]{color:var(--accent)}
+.hbtn[aria-pressed=true] svg{fill:currentColor}
+.empty{padding:28px 24px;text-align:center;color:var(--muted);line-height:1.55}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.foot{padding:16px 20px;color:var(--muted);font-size:12px;line-height:1.5}
+.prog{margin:4px 16px 0;height:8px;border-radius:9px;background:var(--sunk);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--good);border-radius:9px;transition:width .3s}
+</style>
+<section class="page" id="pgList" hidden aria-label="Places list">
+  <div class="phead">
+    <h1>Places</h1>
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="lq" type="search" placeholder="火锅, noodles, Guanyinqiao, temple…" autocomplete="off" enterkeyhint="search" aria-label="Search places"><button id="lqx" aria-label="Clear search" hidden>✕</button></label>
+    <div class="seg" id="lsort" role="group" aria-label="Sort"><button data-s="near" aria-pressed="true">Nearest</button><button data-s="top" aria-pressed="false">Top rated</button><button data-s="az" aria-pressed="false">A–Z</button></div>
+  </div>
+  <div class="pbody" id="lbody"><div class="chips lchips" id="lchips"></div><div id="list"></div></div>
+</section>
+
+<section class="page" id="pgDist" hidden aria-label="Distance calculator">
+  <div class="phead"><h1>Distance</h1><p class="sub">How far is it from one place to another?</p></div>
+  <div class="pbody" id="dbody"></div>
+</section>
+
+<section class="page" id="pgSaved" hidden aria-label="Saved places">
+  <div class="phead"><h1>Saved</h1>
+    <div class="seg" id="ssw" role="group" aria-label="Which list"><button data-s="want" aria-pressed="true">Want to go</button><button data-s="been" aria-pressed="false">Been there</button></div>
+  </div>
+  <div class="pbody" id="sbody"></div>
+</section>
+
+<style>
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);position:relative}
+.tabbar svg{width:25px;height:25px}
+.tabbar button[aria-selected=true]{color:var(--accent)}
+.tabbar .badge{position:absolute;top:6px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;line-height:18px}
+</style>
+<nav class="tabbar" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="map" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+  <button role="tab" data-tab="list" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor"/></svg>List</button>
+  <button role="tab" data-tab="dist" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 16.5 17 7.5" stroke-dasharray="2.5 2.5"/></svg>Distance</button>
+  <button role="tab" data-tab="saved" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Saved<span class="badge" id="badge" hidden></span></button>
+</nav>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:88dvh;background:var(--bg);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sheet.on{transform:none}
+.sgrab{flex:none;padding:8px 0 4px;touch-action:none}
+.sgrab i{display:block;width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto}
+.sbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 22px;overscroll-behavior:contain}
+.d-cat{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.d-h{font-size:24px;line-height:1.2;margin:4px 0 10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pill{font-size:13px;border-radius:999px;padding:5px 11px;background:var(--panel);border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.d-p{margin:8px 0;font-size:16px;line-height:1.55}
+.d-p .l{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.grid2 .wide{grid-column:1/-1}
+.d-sec{font-size:13px;color:var(--muted);font-weight:600;margin:18px 0 6px}
+.picker .sbody{padding-top:0}
+.pick-s{position:sticky;top:0;background:var(--bg);padding:6px 0 8px;z-index:1}
+.prow{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.prow small{display:block;color:var(--muted);font-size:13px}
+.prow i{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap}
+.driver{position:fixed;inset:0;z-index:40;background:#fffdf8;color:#111;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);text-align:center}
+.driver .ask{font-size:22px;color:#a33;font-weight:700;margin-bottom:18px}
+.driver .big{font-size:clamp(34px,11vw,64px);font-weight:800;line-height:1.15;word-break:break-word}
+.driver .addr{font-size:clamp(20px,6vw,30px);margin-top:16px;line-height:1.35;color:#333}
+.driver .en{font-size:15px;color:#777;margin-top:18px}
+.driver .btn{margin:28px auto 0;min-width:180px;background:#111;color:#fff;border-color:#111}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Place details"><div class="sgrab" id="sgrab"><i></i></div><div class="sbody" id="sbodyD"></div></section>
+<section class="sheet picker" id="picker" role="dialog" aria-modal="true" aria-label="Pick a place"><div class="sgrab"><i></i></div><div class="sbody" id="pbodyP"></div></section>
+<div class="driver" id="driver" hidden role="dialog" aria-modal="true" aria-label="Card to show the taxi driver"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script>
+{
+const CATS={"Hotpot":["#d1342f","Hotpot"],"Restaurant":["#e07b1f","Restaurants"],"Noodles & breakfast":["#c9a227","Noodles & breakfast"],
+ "Snacks & gifts":["#c4448f","Snacks & gifts"],"Dessert & drinks":["#8a5cc7","Desserts & drinks"],"Sightseeing":["#2f74c0","Sightseeing"],
+ "Night view":["#33415c","Night views"],"Shopping":["#1f9a8a","Shopping"],"Temple":["#a8742b","Temples"],"Nature":["#3f9a4a","Nature"],
+ "Bars":["#6b2d5c","Bars"],"Transport":["#3b4a5a","Airport"],"Find ownself":["#7a7f87","Find ownself"]};
+const PLANE='path://M12 2c.8 0 1.5.7 1.5 1.5V9l8 5v2l-8-2.5V19l2 1.5V22L12 21l-3.5 1v-1.5l2-1.5v-5.5L2.5 16v-2l8-5V3.5C10.5 2.7 11.2 2 12 2z';
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color;};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let P,chart,HOTEL,tab='map',mapCat=null,listCat=null,lq='',sortBy='near',ringsOn=true,cardIt=null,openIt=null,savedView='want';
+let calc={a:null,b:null},route=null,pickFor=null;
+const want=new Set(store.get('cqv2-want',[])),been=new Set(store.get('cqv2-been',[]));
+const saveSets=()=>{store.set('cqv2-want',[...want]);store.set('cqv2-been',[...been]);updBadge();};
+
+/* geometry and helpers */
+function hav(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const x=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+function ring(lat,lng,km){const p=[],dLa=km/110.57,dLo=km/(111.32*Math.cos(lat*Math.PI/180));for(let i=0;i<=72;i++){const a=i/72*2*Math.PI;p.push([lng+dLo*Math.cos(a),lat+dLa*Math.sin(a)]);}return p;}
+function distInfo(a,b){const km=hav(a,b),road=km<.05?0:km*(km<3?1.4:1.3),walk=Math.max(1,Math.round(km*14)),taxi=Math.round(5+road*2.4);
+  const how=km<.05?'Same spot':km<=1.2?'Walk':km<=3?'Short taxi, or walk if you like stairs':km<=15?'Taxi or metro':'Taxi, metro or Didi: plan a half day';return{km,road,walk,taxi,how};}
+const fmtMin=m=>m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;
+const key=it=>it.row!=null?'r'+it.row:'hotel';
+const cat=it=>it.cat==='hotel'?['var(--accent)','Your hotel']:CATS[it.cat];
+const priceTxt=p=>p==null||p===''||p===0?'':/^[¥￥]/.test(String(p))?String(p)+' /pax':/free/i.test(String(p))?'Free':'¥'+p+' /pax';
+const ratingTxt=it=>it.rating?`★ ${it.rating.toFixed(1)} ${it.rsrc==='mine'?'my score':it.rsrc==='amap'?'Amap':'Trip.com'}`:'';
+const amapNav=(it,mode)=>`https://uri.amap.com/navigation?to=${it.lng},${it.lat},${encodeURIComponent(it.name)}&mode=${mode}&coordinate=gaode&callnative=1`;
+const amapPin=it=>`https://uri.amap.com/marker?position=${it.lng},${it.lat}&name=${encodeURIComponent(it.name)}&coordinate=gaode&callnative=1`;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800);}
+const mapped=()=>P.items.filter(i=>i.lat!=null);
+const points=()=>[HOTEL].concat(mapped());
+function matches(it,q){if(!q)return true;const s=[it.name,it.what,it.area,it.tips,CATS[it.cat]?.[1]].join(' ').toLowerCase();return q.split(/\s+/).every(w=>s.includes(w));}
+
+/* ---------- map ---------- */
+function option(){
+  const ink=css('--ink'),muted=css('--muted'),panel=css('--panel'),acc=css('--accent'),ring_=acc,H=HOTEL,s=[];
+  s.push({type:'lines',coordinateSystem:'geo',polyline:true,silent:true,zlevel:1,lineStyle:{color:css('--river'),width:5,opacity:.85,cap:'round',join:'round'},data:P.rivers.map(r=>({coords:r.coords}))});
+  if(ringsOn){s.push({type:'lines',coordinateSystem:'geo',polyline:true,silent:true,zlevel:2,lineStyle:{color:ring_,width:1,type:'dashed',opacity:.45},data:[1,3,5,10,20].map(k=>({coords:ring(H.lat,H.lng,k)}))});
+    s.push({type:'scatter',coordinateSystem:'geo',silent:true,zlevel:2,symbolSize:0,label:{show:true,formatter:'{b}',color:ring_,fontSize:11,position:'top'},data:[1,3,5,10,20].map(k=>({name:k+' km',value:[H.lng,H.lat+k/110.57]}))});}
+  for(const [c,[color]] of Object.entries(CATS)){
+    const tr=c==='Transport',data=mapped().filter(it=>it.cat===c&&(!mapCat||mapCat===c||(mapCat==='saved'&&want.has(key(it))))).map(it=>{
+      const sel=cardIt&&key(cardIt)===key(it),fav=want.has(key(it));
+      return{name:it.name,value:[it.lng,it.lat],it,symbolSize:tr?24:sel?20:fav?15:12,
+        itemStyle:it.approx?{color:panel,borderColor:color,borderWidth:2.4}:{color,borderColor:sel?ink:fav?acc:panel,borderWidth:sel?3:fav?2.4:1.4}};});
+    s.push({type:'scatter',name:c,coordinateSystem:'geo',zlevel:3,symbol:tr?PLANE:'circle',data,
+      label:{show:true,formatter:'{b}',position:'right',fontSize:11,color:ink,textBorderColor:panel,textBorderWidth:3},labelLayout:tr?{}:{hideOverlap:true}});
+  }
+  if(route){const [a,b]=route,d=distInfo(a,b);
+    s.push({type:'lines',coordinateSystem:'geo',zlevel:5,silent:true,lineStyle:{color:acc,width:3.5},effect:{show:true,period:3,symbol:'circle',symbolSize:7,color:acc,trailLength:0},data:[{coords:[[a.lng,a.lat],[b.lng,b.lat]]}]});
+    s.push({type:'scatter',coordinateSystem:'geo',zlevel:6,silent:true,symbolSize:18,itemStyle:{color:panel,borderColor:acc,borderWidth:3.5},label:{show:true,position:'top',fontWeight:'bold',color:ink,textBorderColor:panel,textBorderWidth:3,formatter:'{b}'},data:[{name:'A',value:[a.lng,a.lat]},{name:'B',value:[b.lng,b.lat]}]});
+    s.push({type:'scatter',coordinateSystem:'geo',zlevel:6,silent:true,symbolSize:0,label:{show:true,formatter:'{b}',backgroundColor:acc,color:'#fff',padding:[4,9],borderRadius:999,fontWeight:'bold',fontSize:13},data:[{name:d.km.toFixed(1)+' km',value:[(a.lng+b.lng)/2,(a.lat+b.lat)/2]}]});}
+  s.push({type:'effectScatter',coordinateSystem:'geo',zlevel:4,symbol:'pin',symbolSize:32,rippleEffect:{scale:3,brushType:'stroke'},itemStyle:{color:acc},
+    label:{show:true,formatter:'Hotel',position:'top',fontWeight:'bold',color:ink,textBorderColor:panel,textBorderWidth:3},data:[{name:'hotel',value:[H.lng,H.lat],hotel:true}]});
+  return{backgroundColor:'transparent',animationDurationUpdate:350,tooltip:{show:false},
+    geo:{map:'cq',roam:true,aspectScale:.87,center:[H.lng,H.lat],zoom:40,scaleLimit:{min:1,max:400},itemStyle:{areaColor:css('--land'),borderColor:css('--line'),borderWidth:1},
+      emphasis:{disabled:true},select:{disabled:true},regions:['渝中区','江北区','南岸区','沙坪坝区','九龙坡区','渝北区','大渡口区'].map(n=>({name:n,itemStyle:{areaColor:css('--core')}})),
+      label:{show:true,color:muted,fontSize:11,opacity:.75}},series:s};
+}
+function drawMap(keep=true){const o=option();if(keep&&chart.getOption()){const g=chart.getOption().geo[0];o.geo.center=g.center;o.geo.zoom=g.zoom;}chart.setOption(o,{replaceMerge:['series']});}
+function free(){const top=$('mtop').getBoundingClientRect().bottom+8,tb=innerHeight-$('pcard').getBoundingClientRect().top;
+  const bottom=innerHeight-(document.body.classList.contains('carded')?Math.max(tb,200):128);return{top,bottom,left:10,right:innerWidth-10};}
+function centerAt(lng,lat,zoom){chart.setOption({geo:{center:[lng,lat],zoom}});requestAnimationFrame(()=>{const f=free(),cx=(f.left+f.right)/2,cy=(f.top+f.bottom)/2,W=chart.getWidth(),H=chart.getHeight();
+  const p=chart.convertToPixel({geoIndex:0},[lng,lat]),c=chart.convertFromPixel({geoIndex:0},[p[0]+(W/2-cx),p[1]+(H/2-cy)]);if(c&&isFinite(c[0]))chart.setOption({geo:{center:c}});});}
+function fit(pts,max=120){if(!pts.length)return;const g=chart.getOption().geo[0],px=pts.map(p=>chart.convertToPixel({geoIndex:0},[p.lng,p.lat]));
+  const xs=px.map(p=>p[0]),ys=px.map(p=>p[1]),dx=Math.max(...xs)-Math.min(...xs)||1,dy=Math.max(...ys)-Math.min(...ys)||1,f=free();
+  const z=Math.max(1.2,Math.min(max,g.zoom*Math.min((f.right-f.left-80)/dx,(f.bottom-f.top-80)/dy))),lo=pts.map(p=>p.lng),la=pts.map(p=>p.lat);
+  centerAt((Math.min(...lo)+Math.max(...lo))/2,(Math.min(...la)+Math.max(...la))/2,z);}
+const GO={hotel:()=>centerAt(HOTEL.lng,HOTEL.lat,40),gyq:()=>centerAt(106.538,29.579,75),zw:()=>centerAt(106.536,29.588,95),nb:()=>centerAt(106.592,29.558,60),
+  air:()=>fit([HOTEL,{lng:106.64167,lat:29.71917}],60),all:()=>centerAt(106.3,29.6,1.5)};
+
+function mapChips(){
+  const box=$('mchips'),n=c=>P.items.filter(i=>i.cat===c&&i.lat!=null).length;
+  let h=`<button class="chip" data-c="" aria-pressed="${!mapCat}">All <span class="n">${mapped().length}</span></button>`;
+  if(want.size) h+=`<button class="chip" data-c="saved" aria-pressed="${mapCat==='saved'}"><span style="color:var(--accent)">♥</span> Want to go <span class="n">${want.size}</span></button>`;
+  for(const [c,[col,lab]] of Object.entries(CATS)) if(n(c)) h+=`<button class="chip" data-c="${esc(c)}" aria-pressed="${mapCat===c}"><span class="dot" style="background:${col}"></span>${esc(lab)} <span class="n">${n(c)}</span></button>`;
+  box.innerHTML=h;
+  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c||null;mapCat=mapCat===c?null:c;closeCard();mapChips();drawMap();
+    const v=mapped().filter(it=>!mapCat||it.cat===mapCat||(mapCat==='saved'&&want.has(key(it))));if(mapCat&&v.length)setTimeout(()=>fit(v.concat([HOTEL])),50);else GO.hotel();
+    const on=box.querySelector('[aria-pressed=true]');on&&on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});});
+}
+function showCard(it){
+  cardIt=it;const [col,lab]=cat(it),fav=want.has(key(it));
+  $('pcard').innerHTML=`<button class="x" id="cx" aria-label="Close">✕</button><div class="cat"><span class="dot" style="background:${col}"></span>${esc(lab)}${it.rating?' · '+esc(ratingTxt(it)):''}</div>
+    <h3>${esc(it.name)}</h3><div class="meta">${it.km!=null?esc(it.km+' km from hotel · '+it.how):''}</div>
+    <div class="row3"><button class="btn soft" id="cDet">Details</button><a class="btn pri" href="${amapNav(it,'car')}" target="_blank" rel="noopener">Directions</a>
+    ${it.cat==='hotel'?'<span></span>':`<button class="btn heart" id="cFav" aria-pressed="${fav}" aria-label="Want to go">${fav?'♥':'♡'}</button>`}</div>`;
+  $('pcard').classList.add('on');document.body.classList.add('carded');
+  $('cx').onclick=closeCard;$('cDet').onclick=()=>openDetail(it);
+  const f=$('cFav');if(f)f.onclick=()=>{toggle(want,it);showCard(it);};
+  drawMap();
+}
+function closeCard(){cardIt=null;$('pcard').classList.remove('on');document.body.classList.remove('carded');drawMap();}
+
+/* ---------- list ---------- */
+function listChips(){
+  const box=$('lchips');let h=`<button class="chip" data-c="" aria-pressed="${!listCat}">All <span class="n">${P.items.length}</span></button>`;
+  for(const [c,[col,lab]] of Object.entries(CATS)){const n=P.items.filter(i=>i.cat===c).length;if(n)h+=`<button class="chip" data-c="${esc(c)}" aria-pressed="${listCat===c}"><span class="dot" style="background:${col}"></span>${esc(lab)} <span class="n">${n}</span></button>`;}
+  box.innerHTML=h;box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c||null;listCat=listCat===c?null:c;listChips();renderList();$('lbody').scrollTop=0;});
+}
+function itemHTML(it,i){
+  const [col,lab]=cat(it),fav=want.has(key(it)),bn=been.has(key(it));
+  const km=it.lat!=null?`<b>${it.km} km</b>${esc(String(it.how||'').replace(' / metro','').replace('Metro/taxi','Metro'))}`:'<b>—</b>dish';
+  return `<div class="item" data-i="${i}" role="button" tabindex="0"><span class="dot ${it.approx?'hollow':''}" style="background:${col};border-color:${col}"></span>
+    <div><div class="nm">${bn?'<span style="color:var(--good)">✓ </span>':''}${esc(it.name)}</div><div class="sm">${esc(lab)}${it.rating?' · ★'+it.rating.toFixed(1):''}${it.area?' · '+esc(it.area):''}</div></div>
+    <div class="km">${km}</div><button class="hbtn" data-h="${i}" aria-pressed="${fav}" aria-label="Want to go: ${esc(it.name)}">${HEART}</button></div>`;
+}
+function bindItems(root,arr){
+  root.querySelectorAll('.item').forEach(r=>{const it=arr[+r.dataset.i];r.onclick=e=>{if(e.target.closest('.hbtn'))return;openDetail(it);};r.onkeydown=e=>{if(e.key==='Enter')openDetail(it);};});
+  root.querySelectorAll('.hbtn').forEach(b=>b.onclick=()=>{const it=arr[+b.dataset.h];toggle(want,it);b.setAttribute('aria-pressed',want.has(key(it)));});
+}
+function renderList(){
+  let arr=P.items.filter(it=>(!listCat||it.cat===listCat)&&matches(it,lq));
+  if(sortBy==='near')arr.sort((a,b)=>(a.km??999)-(b.km??999));else if(sortBy==='top')arr.sort((a,b)=>(b.rating||0)-(a.rating||0)||(a.km??999)-(b.km??999));else arr.sort((a,b)=>a.name.localeCompare(b.name,'zh'));
+  const el=$('list');
+  if(!arr.length){el.innerHTML=`<div class="empty"><b>Nothing found</b>Try another word, or tap “All”.</div>`;return;}
+  el.innerHTML=`<div class="gh" style="padding-left:28px">${arr.length} place${arr.length>1?'s':''}${sortBy==='near'?' · nearest to the hotel first':sortBy==='top'?' · highest rated first':''}</div><div class="group">${arr.map(itemHTML).join('')}</div>
+    <p class="foot">Distances are straight lines from SENSE SCENE HOTEL. Hollow dots are area-only pins. Find ownself items are dishes to look for at night markets and snack streets.</p>`;
+  bindItems(el,arr);
+}
+
+/* ---------- saved ---------- */
+function toggle(set,it){const k=key(it),had=set.has(k);had?set.delete(k):set.add(k);saveSets();
+  toast(set===want?(had?'Removed from Want to go':'Added to Want to go ♥'):(had?'Unmarked':'Marked as been there ✓'));
+  if(tab==='saved')renderSaved();if(tab==='list')renderList();mapChips();}
+function updBadge(){const b=$('badge');b.hidden=!want.size;b.textContent=want.size;}
+function renderSaved(){
+  $('ssw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===savedView));
+  const set=savedView==='want'?want:been,arr=P.items.filter(it=>set.has(key(it)));const el=$('sbody');
+  if(!arr.length){el.innerHTML=savedView==='want'?`<div class="empty"><b>No saved places yet</b>Tap the ♡ on any place in the List, or on a pin's card on the Map. They'll gather here so you and Stephanie can plan each day.</div>`
+    :`<div class="empty"><b>Nothing ticked yet</b>When you've eaten or visited somewhere, open it and tap “Been there”.</div>`;return;}
+  let h='';
+  if(savedView==='want'){const done=arr.filter(it=>been.has(key(it))).length;h+=`<div class="gh" style="padding-left:28px">${done} of ${arr.length} done</div><div class="prog"><i style="width:${arr.length?done/arr.length*100:0}%"></i></div>`;}
+  const groups={};arr.sort((a,b)=>(a.km??999)-(b.km??999)).forEach(it=>(groups[it.cat]??=[]).push(it));
+  const flat=[];for(const c of Object.keys(CATS))if(groups[c]){h+=`<div class="gh" style="padding-left:28px">${esc(CATS[c][1])} · ${groups[c].length}</div><div class="group">${groups[c].map(it=>{flat.push(it);return itemHTML(it,flat.length-1);}).join('')}</div>`;}
+  if(savedView==='want')h+=`<div style="padding:16px 12px 0"><button class="btn soft" style="width:100%" id="sOnMap">Show these on the map</button></div>`;
+  h+=`<p class="foot">Saved on this phone only. Stephanie's phone keeps its own list.</p>`;
+  el.innerHTML=h;bindItems(el,flat);
+  const m=$('sOnMap');if(m)m.onclick=()=>{mapCat='saved';switchTab('map');mapChips();drawMap();setTimeout(()=>fit(arr.filter(i=>i.lat!=null).concat([HOTEL])),80);};
+}
+
+/* ---------- detail sheet ---------- */
+function openDetail(it){
+  openIt=it;const [col,lab]=cat(it),fav=want.has(key(it)),bn=been.has(key(it)),hasLoc=it.lat!=null;
+  const pills=[ratingTxt(it),it.km!=null&&it.cat!=='hotel'?it.km+' km from hotel':'',it.how&&it.cat!=='hotel'?it.how:'',priceTxt(it.price),it.approx?'Area only':''].filter(Boolean);
+  $('sbodyD').innerHTML=`<div class="d-cat"><span class="dot" style="background:${col}"></span>${esc(lab)}</div><h2 class="d-h">${esc(it.name)}</h2>
+    <div class="pills">${pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}</div>
+    ${it.what?`<p class="d-p">${esc(it.what)}</p>`:''}${it.area?`<p class="d-p"><span class="l">Where:</span> ${esc(it.area)}</p>`:''}${it.tips?`<p class="d-p"><span class="l">Tip:</span> ${esc(it.tips)}</p>`:''}
+    ${it.cat!=='hotel'?`<div class="grid2"><button class="btn heart" id="dFav" aria-pressed="${fav}">${fav?'♥ Want to go':'♡ Want to go'}</button><button class="btn tick" id="dBeen" aria-pressed="${bn}">${bn?'✓ Been there':'Been there?'}</button></div>`:''}
+    ${hasLoc?`<div class="d-sec">Getting there</div><div class="grid2">
+      <a class="btn pri wide" href="${amapNav(it,'car')}" target="_blank" rel="noopener">Directions in Amap 高德 (car / taxi)</a>
+      <a class="btn" href="${amapNav(it,'walk')}" target="_blank" rel="noopener">Walk</a><a class="btn" href="${amapNav(it,'bus')}" target="_blank" rel="noopener">Metro / bus</a>
+      <button class="btn soft wide" id="dDriver">Show the taxi driver</button>
+      <button class="btn soft" id="dMap">See on map</button><button class="btn soft" id="dCopy">Copy name</button></div>
+      <div class="d-sec">Measure</div><div class="grid2"><button class="btn" id="dA">From here (A)</button><button class="btn" id="dB">To here (B)</button></div>`:
+      `<p class="d-p" style="color:var(--muted)">This is a dish rather than a shop, so it has no pin. Look for it at night markets, snack streets and breakfast stalls.</p>`}`;
+  openSheet('sheet');
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+  on('dFav',()=>{toggle(want,it);openDetail(it);});on('dBeen',()=>{toggle(been,it);openDetail(it);});
+  on('dDriver',()=>driver(it));on('dMap',()=>{closeSheets();switchTab('map');showCard(it);centerAt(it.lng,it.lat,Math.max(chart.getOption().geo[0].zoom,70));});
+  on('dCopy',async()=>{try{await navigator.clipboard.writeText(it.name+(it.area?'\n'+it.area:''));toast('Name copied');}catch(e){toast('Copy not allowed here');}});
+  on('dA',()=>{calc.a=it;closeSheets();switchTab('dist');});on('dB',()=>{if(!calc.a)calc.a=HOTEL;calc.b=it;closeSheets();switchTab('dist');});
+}
+function driver(it){
+  const zh=s=>/[一-鿿]/.test(s||'');
+  const main=zh(it.name)?it.name.replace(/\s*[A-Za-z][A-Za-z0-9 .'()&!-]*$/,'').trim()||it.name:it.name;
+  $('driver').innerHTML=`<div class="ask">师傅，请带我们去这里 🙏</div><div class="big">${esc(main)}</div>${it.area?`<div class="addr">${esc(it.area)}</div>`:''}
+    <div class="en">“Driver, please take us here.” Turn the screen to the driver.</div><button class="btn" id="drvX">Close</button>`;
+  $('driver').hidden=false;$('drvX').onclick=()=>{$('driver').hidden=true;};
+}
+function openSheet(id){$('scrim').classList.add('on');$(id).classList.add('on');}
+function closeSheets(){$('scrim').classList.remove('on');$('sheet').classList.remove('on');$('picker').classList.remove('on');}
+(function swipe(){for(const id of ['sheet','picker']){const s=$(id),g=s.querySelector('.sgrab');let y0=null;
+  g.addEventListener('pointerdown',e=>{y0=e.clientY;s.style.transition='none';g.setPointerCapture(e.pointerId);});
+  g.addEventListener('pointermove',e=>{if(y0==null)return;const dy=Math.max(0,e.clientY-y0);s.style.transform=`translateY(${dy}px)`;});
+  const end=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;s.style.transition='';s.style.transform='';if(dy>90)closeSheets();};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);}})();
+
+/* ---------- distance ---------- */
+function renderDist(){
+  const a=calc.a,b=calc.b;
+  const field=(w,p)=>`<button class="item" style="grid-template-columns:30px minmax(0,1fr) auto;min-height:58px" id="f${w}"><span style="width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px">${w}</span>
+    <div><div class="nm" style="${p?'':'color:var(--muted);font-weight:500'}">${p?esc(p.name):w==='A'?'Starting point…':'Where to?'}</div>${p&&p.cat!=='hotel'?`<div class="sm">${esc(CATS[p.cat][1])}</div>`:''}</div><span style="color:var(--muted)">›</span></button>`;
+  let h=`<div class="group">${field('A',a)}${field('B',b)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 12px 0"><button class="btn soft" id="dSwap">⇅ Swap</button><button class="btn soft" id="dHotel">From hotel</button><button class="btn soft" id="dClr">Clear</button></div>`;
+  if(a&&b){const d=distInfo(a,b);
+    h+=`<div class="group" style="padding:16px"><div style="font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums">${d.km.toFixed(1)} <span style="font-size:20px">km</span></div>
+      <div style="color:var(--muted);font-size:14px;margin-top:4px">straight line from A to B</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">
+        ${[['By road','≈ '+d.road.toFixed(1)+' km'],['Walk',d.km<=3?'≈ '+fmtMin(d.walk):'Too far'],['Taxi',d.km>=.8?'≈ '+fmtMin(d.taxi):'Not needed']].map(([k,v])=>`<div style="background:var(--sunk);border-radius:12px;padding:10px"><div style="font-size:12px;color:var(--muted)">${k}</div><div style="font-weight:700;font-size:15px;white-space:nowrap">${v}</div></div>`).join('')}</div>
+      <p style="margin:12px 0 0;font-size:15px"><span style="color:var(--muted)">Best way:</span> <b>${esc(d.how)}</b></p>
+      <div class="grid2"><button class="btn soft" id="dShow">Show on map</button><a class="btn pri" target="_blank" rel="noopener" href="https://uri.amap.com/navigation?from=${a.lng},${a.lat},${encodeURIComponent(a.name)}&to=${b.lng},${b.lat},${encodeURIComponent(b.name)}&mode=car&coordinate=gaode&callnative=1">Amap route</a></div>
+      <p class="foot" style="padding:10px 0 0">Road distance and times are estimates (×1.3–1.4 for Chongqing's hills and bridges). Amap shows live traffic.</p></div>`;}
+  else h+=`<div class="empty">${a?'<b>Now choose B</b>':'<b>Choose two places</b>'}Tap A and B above, or open any place and tap “From here” or “To here”.</div>`;
+  if(a){const near=points().filter(p=>p!==a&&key(p)!==key(a)).map(p=>[p,hav(a,p)]).sort((x,y)=>x[1]-y[1]).slice(0,8);
+    h+=`<div class="gh" style="padding-left:28px">Closest to A</div><div class="group">${near.map(([p,k],i)=>`<button class="item" style="grid-template-columns:12px minmax(0,1fr) auto" data-n="${i}"><span class="dot" style="background:${cat(p)[0]}"></span><div><div class="nm">${esc(p.name)}</div><div class="sm">${esc(cat(p)[1])}</div></div><div class="km"><b>${k.toFixed(1)} km</b></div></button>`).join('')}</div>`;
+    $('dbody').innerHTML=h;$('dbody').querySelectorAll('[data-n]').forEach(bt=>bt.onclick=()=>{calc.b=near[+bt.dataset.n][0];renderDist();});}
+  else $('dbody').innerHTML=h;
+  $('fA').onclick=()=>pick('a');$('fB').onclick=()=>pick('b');
+  $('dSwap').onclick=()=>{[calc.a,calc.b]=[calc.b,calc.a];renderDist();};$('dHotel').onclick=()=>{calc.a=HOTEL;renderDist();};$('dClr').onclick=()=>{calc={a:null,b:null};route=null;renderDist();};
+  const sh=$('dShow');if(sh)sh.onclick=()=>{route=[a,b];switchTab('map');drawMap();setTimeout(()=>fit([a,b],250),60);};
+  route=a&&b?[a,b]:null;
+}
+function pick(w){pickFor=w;
+  $('pbodyP').innerHTML=`<div class="pick-s"><h2 style="margin:4px 0 10px;font-size:20px">Choose ${w==='a'?'A (start)':'B (destination)'}</h2><label class="search"><input id="pq" type="search" placeholder="Search a place" autocomplete="off" enterkeyhint="search" aria-label="Search a place"></label></div><div id="plist"></div>`;
+  openSheet('picker');const q=$('pq');q.oninput=renderPick;renderPick();}
+function renderPick(){
+  const q=($('pq').value||'').trim().toLowerCase(),ref=pickFor==='b'&&calc.a?calc.a:null;
+  let ps=points().filter(p=>p.cat==='hotel'?(!q||'hotel 酒店'.includes(q)):matches(p,q)).map(p=>[p,ref?hav(ref,p):(p.km??0)]);
+  ps.sort((x,y)=>x[0].cat==='hotel'?-1:y[0].cat==='hotel'?1:x[1]-y[1]);
+  $('plist').innerHTML=ps.slice(0,150).map(([p,k],i)=>`<button class="prow" data-i="${i}"><span class="dot" style="background:${cat(p)[0]}"></span><span>${esc(p.name)}<small>${esc(cat(p)[1])}${p.area?' · '+esc(p.area):''}</small></span><i>${p.cat==='hotel'&&!ref?'':k.toFixed(1)+' km'}</i></button>`).join('')||'<div class="empty">No place matches.</div>';
+  $('plist').querySelectorAll('.prow').forEach(b=>b.onclick=()=>{calc[pickFor]=ps[+b.dataset.i][0];closeSheets();renderDist();});
+}
+
+/* ---------- tabs ---------- */
+function switchTab(t){tab=t;
+  document.querySelectorAll('.tabbar [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  $('pgList').hidden=t!=='list';$('pgDist').hidden=t!=='dist';$('pgSaved').hidden=t!=='saved';
+  if(t==='list')renderList();if(t==='dist')renderDist();if(t==='saved')renderSaved();
+  if(t==='map'){drawMap();}
+  store.set('cqv2-tab',t);
+}
+
+/* ---------- boot ---------- */
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+Promise.all(['places.json','districts.json','rivers.json'].map(u=>fetch(u).then(r=>r.json()))).then(([pl,dist,riv])=>{
+  P=pl;P.rivers=riv.filter(r=>r.pair!=='北碚区|渝北区');
+  HOTEL={name:'Your hotel · SENSE SCENE HOTEL',cat:'hotel',lat:P.hotel.lat,lng:P.hotel.lng,km:0,how:'You are here',
+    what:'Your base for the trip. Every distance in the app is measured from here.',area:'民生路329号 渝海大厦3楼, 解放碑, 渝中区'};
+  echarts.registerMap('cq',dist);chart=echarts.init($('map'),null,{renderer:'canvas'});
+  mapChips();listChips();updBadge();drawMap(false);setTimeout(GO.hotel,30);
+  chart.on('click',p=>{if(p.data&&p.data.it)showCard(p.data.it);else if(p.data&&p.data.hotel)showCard(HOTEL);});
+  chart.getZr().on('click',e=>{if(!e.target&&cardIt)closeCard();});
+  addEventListener('resize',()=>chart.resize());
+  document.querySelectorAll('.tabbar [data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeCard();GO[b.dataset.go]();});
+  $('bHotel').onclick=()=>GO.hotel();$('bRings').onclick=()=>{ringsOn=!ringsOn;$('bRings').setAttribute('aria-pressed',ringsOn);drawMap();};
+  $('sbar').onclick=()=>{switchTab('list');setTimeout(()=>$('lq').focus(),50);};
+  let qt;$('lq').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{lq=e.target.value.trim().toLowerCase();$('lqx').hidden=!lq;renderList();},120);};
+  $('lq').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
+  $('lqx').onclick=()=>{$('lq').value='';lq='';$('lqx').hidden=true;renderList();};
+  $('lsort').querySelectorAll('button').forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;$('lsort').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList();});
+  $('ssw').querySelectorAll('button').forEach(b=>b.onclick=()=>{savedView=b.dataset.s;renderSaved();});
+  $('scrim').onclick=closeSheets;
+  addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('driver').hidden)$('driver').hidden=true;else closeSheets();}});
+  /* Add-to-Home-Screen hint: iPhone/iPad Safari, not already opened from the Home Screen */
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  if(ios&&!standalone&&!store.get('cqv2-install-hidden',false)&&!(()=>{try{return sessionStorage.getItem('cqv2-later')}catch(e){return null}})())$('install').hidden=false;
+  $('instLater').onclick=()=>{$('install').hidden=true;try{sessionStorage.setItem('cqv2-later','1')}catch(e){}};
+  $('instDone').onclick=()=>{$('install').hidden=true;store.set('cqv2-install-hidden',true);};
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(store.get('cqv2-install-hidden',false)||standalone)return;const box=$('install');
+    box.querySelector('ol').innerHTML='<li>Tap <b style="display:inline">Install</b> below</li>';box.hidden=false;
+    $('instDone').textContent='Install';$('instDone').onclick=async()=>{box.hidden=true;e.prompt();try{await e.userChoice}catch(_){}};});
+  const last=store.get('cqv2-tab','map');if(last!=='map')switchTab(last);
+  const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',()=>drawMap());
+  new MutationObserver(()=>drawMap()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}).catch(()=>{$('map').innerHTML='<p style="padding:120px 24px;text-align:center">The map data could not load. Pull down or reopen to try again.</p>';});
+}
+</script>
+</body>
+</html>
