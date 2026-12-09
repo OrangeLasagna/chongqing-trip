@@ -1,5 +1,5 @@
 // Offline support: app files and map data load fresh when online, cached copy when offline.
-const CACHE='cq-trip-v1';
+const CACHE='cq-trip-v2';
 const CORE=['./','index.html','places.json','districts.json','rivers.json','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE).then(()=>c.add(CDN).catch(()=>{}))).then(()=>self.skipWaiting()))});

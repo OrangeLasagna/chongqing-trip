@@ -53,7 +53,8 @@ button{cursor:pointer}
 <body>
 
 <style>
-#map{position:fixed;inset:0;touch-action:none}
+#mapwrap{position:fixed;inset:0;touch-action:none}
+#map{width:100%;height:100%}
 .mtop{position:fixed;left:0;right:0;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 8px) 12px 0;pointer-events:none}
 .mtop>*{pointer-events:auto}
 .sbar{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 14px;border:0;border-radius:15px;background:var(--panel);box-shadow:var(--shadow);color:var(--muted);text-align:left;font-size:16px}
@@ -85,7 +86,7 @@ body.carded .mside,body.carded .mquick{bottom:calc(var(--tabh) + env(safe-area-i
 .install .row{display:flex;gap:8px}
 .install .row .btn{flex:1;min-height:40px;font-size:14px}
 </style>
-<div id="map" role="img" aria-label="Map of Chongqing with every wishlist place"></div>
+<div id="mapwrap"><div id="map" role="img" aria-label="Map of Chongqing with every wishlist place"></div></div>
 <div class="mtop" id="mtop">
   <button class="sbar" id="sbar"><b>重庆</b> Search places, dishes, areas</button>
   <div class="chips" id="mchips" role="toolbar" aria-label="Show one category on the map"></div>
