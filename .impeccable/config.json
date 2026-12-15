@@ -1,0 +1,9 @@
+{
+  "detector": {
+    "ignoreRules": [
+      "hard-offset-shadow"
+    ],
+    "ignoreFiles": [],
+    "ignoreValues": []
+  }
+}

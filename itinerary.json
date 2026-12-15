@@ -1,0 +1,162 @@
+{
+ "from": "Itinerary tab of the trip spreadsheet",
+ "exported": "2026-12-15",
+ "days": [
+  [
+   {
+    "r": 150,
+    "pod": "Early morning",
+    "note": "Land on 3U8196 (~05:00, check your e-ticket). Taxi ~45 min to the hotel."
+   },
+   {
+    "r": 0,
+    "pod": "Early morning",
+    "note": "Leave the bags; check-in is ~14:00."
+   },
+   {
+    "r": 122,
+    "pod": "Morning",
+    "note": "Breakfast market: oil tea and big buns. Go early."
+   },
+   {
+    "r": 123,
+    "pod": "Morning",
+    "note": "Sticky-rice rolls, only until 11am."
+   },
+   {
+    "r": 78,
+    "pod": "Morning",
+    "note": "Easy wander while the room gets ready."
+   },
+   {
+    "r": 0,
+    "pod": "Afternoon",
+    "note": "Check in ~14:00 and rest after the red-eye."
+   },
+   {
+    "r": 5,
+    "pod": "Evening",
+    "note": null
+   },
+   {
+    "r": 81,
+    "pod": "Night",
+    "note": "Night lights."
+   }
+  ],
+  [
+   {
+    "r": 42,
+    "pod": "Morning",
+    "note": "Breakfast."
+   },
+   {
+    "r": 80,
+    "pod": "Morning",
+    "note": "Lots of stairs: go slow with Stephanie's mum."
+   },
+   {
+    "r": 79,
+    "pod": "Morning",
+    "note": "Lots of stairs."
+   },
+   {
+    "r": 90,
+    "pod": "Afternoon",
+    "note": null
+   },
+   {
+    "r": 91,
+    "pod": "Afternoon",
+    "note": "Cable car across the Yangtze."
+   },
+   {
+    "r": 86,
+    "pod": "Afternoon",
+    "note": null
+   },
+   {
+    "r": 87,
+    "pod": "Afternoon",
+    "note": null
+   },
+   {
+    "r": 3,
+    "pod": "Evening",
+    "note": null
+   },
+   {
+    "r": 146,
+    "pod": "Night",
+    "note": null
+   }
+  ],
+  [
+   {
+    "r": 149,
+    "pod": "Morning",
+    "note": "Watch the train go through the building."
+   },
+   {
+    "r": 83,
+    "pod": "Morning",
+    "note": null
+   },
+   {
+    "r": 84,
+    "pod": "Afternoon",
+    "note": null
+   },
+   {
+    "r": 85,
+    "pod": "Afternoon",
+    "note": null
+   },
+   {
+    "r": 139,
+    "pod": "Night",
+    "note": null
+   }
+  ],
+  [
+   {
+    "r": 94,
+    "pod": "Morning",
+    "note": "Far out (~12 km): taxi or Metro Line 1."
+   },
+   {
+    "r": 93,
+    "pod": "Afternoon",
+    "note": null
+   },
+   {
+    "r": 136,
+    "pod": "Night",
+    "note": null
+   }
+  ],
+  [
+   {
+    "r": 52,
+    "pod": "Morning",
+    "note": "Breakfast."
+   },
+   {
+    "r": 132,
+    "pod": "Morning",
+    "note": null
+   },
+   {
+    "r": 0,
+    "pod": "Afternoon",
+    "note": "Check out; leave for the airport ~15:00."
+   },
+   {
+    "r": 150,
+    "pod": "Afternoon",
+    "note": "3U8195 departs ~18:50 (check your e-ticket)."
+   }
+  ]
+ ],
+ "maybe": []
+}

@@ -3,512 +3,846 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>重庆 Trip</title>
-<meta name="claude:search" content="A phone-first trip app for a Chongqing holiday: every wishlist place on one zoomable map with a bottom tab bar for Map, List, Distance and Saved. Tap a place for details, directions in Amap, a large-text card to show taxi drivers, and hearts or ticks to keep a want-to-go and been-there list. Works like a travel guide app or a saved-places map.">
-<!-- Home-screen app metadata: used by Safari when this page is the page being added -->
+<title>重庆 Trip · Metro Zine</title>
+<meta name="description" content="Jason, Stephanie and her mum's Chongqing trip, 24–28 Feb 2027: each day is a metro line of stops you stamp as you go.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="重庆 Trip">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16181b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16205e">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="重庆 Trip · Jason &amp; Stephanie">
-<meta property="og:description" content="Our Chongqing wishlist on one map: food, bars, sights, distances and taxi cards.">
+<meta property="og:title" content="重庆 Trip · Jason, Stephanie & Mum">
+<meta property="og:description" content="Our Chongqing trip, one metro line a day: the plan, the map, food near us and 打卡 stamps.">
 <meta property="og:image" content="https://orangelasagna.github.io/chongqing-trip/icons/share.png">
 <meta property="og:type" content="website">
 <style>
-/* VOICE: a calm, native-feeling travel app for two friends on the road.
-   IDEA: a pocket city guide — the map is the page, tabs at the thumb.
-   PICTURE: the map itself, full bleed; cards and sheets rise from the bottom.
-   COLOUR and TYPE: hotpot red accent on warm paper / night slate; system SF + PingFang.
-   LAYOUT: full-screen map, iOS tab bar, large-title pages, bottom sheets. */
-:root{color-scheme:light dark;
-  --bg:light-dark(#f6f3ee,#16181b); --panel:light-dark(#ffffff,#202327); --sunk:light-dark(#efebe4,#2a2e33);
-  --ink:light-dark(#1d1f22,#ecebe7); --muted:light-dark(#6c6f75,#9ca0a7); --line:light-dark(#e3ded5,#33373d);
-  --accent:light-dark(#c2361f,#f07a5f); --accent-ink:#fff; --good:light-dark(#2f8a4c,#5fc27f);
-  --land:light-dark(#ece7de,#22262b); --core:light-dark(#e2dbcd,#2a2f35); --river:light-dark(#7fb0dc,#3d6e9c);
-  --shadow:0 8px 28px rgba(0,0,0,.16); --tabh:58px;
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:"Overpass";font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Overpass";font-weight:700;font-display:swap;src:url(fonts/overpass-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Overpass";font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Overpass";font-weight:900;font-display:swap;src:url(fonts/overpass-latin-900.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Overpass";font-weight:400;font-display:swap;src:url(fonts/overpass-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Overpass";font-weight:700;font-display:swap;src:url(fonts/overpass-latin-ext-700.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Overpass";font-weight:800;font-display:swap;src:url(fonts/overpass-latin-ext-800.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Overpass";font-weight:900;font-display:swap;src:url(fonts/overpass-latin-ext-900.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Bagel Fat One";font-weight:400;font-display:swap;src:url(fonts/bagel-fat-one-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"ZCOOL KuaiLe";font-weight:400;font-display:swap;src:url(fonts/zcool-kuaile-stamp.woff2) format("woff2");unicode-range:U+6253,U+5361}
+@font-face{font-family:"ZCOOL KuaiLe";font-weight:400;font-display:swap;src:url(fonts/zcool-kuaile-latin.woff2) format("woff2");unicode-range:U+0000-00FF}
+</style>
+<style>
+/* 轻轨手账 Metro Zine — each day is a metro line printed like a riso food zine. */
+:root{color-scheme:light;--paper:#fff;--ink:#16205e;--ink2:#4a5390;--rule:#d9ddf3;--tint:#f1f3fd;--pink:#ff6fa0;--line:#2b3fa8;--lineInk:#fff;
+  --sign:"Overpass","Noto Sans SC",-apple-system,"PingFang SC",sans-serif;--zh:"Noto Sans SC","PingFang SC",sans-serif;--fat:"Bagel Fat One","Overpass",sans-serif;--stamp:"ZCOOL KuaiLe","Noto Sans SC",sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased}
-button,input,a{font:inherit;color:inherit}
+html,body{margin:0;height:100%}
+body{background:#e7e9f4;color:var(--ink);font:16px/1.45 var(--sign);-webkit-font-smoothing:antialiased;display:grid;place-items:center;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:600;text-decoration:none;text-align:center}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.soft{background:var(--sunk);border-color:transparent}
-.btn[aria-pressed=true].heart{color:var(--accent);border-color:var(--accent)}
-.btn[aria-pressed=true].tick{color:var(--good);border-color:var(--good)}
-.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
-.dot.hollow{background:transparent!important;border:2.5px solid}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.phone{position:relative;width:100vw;height:100dvh;background:var(--paper);overflow:hidden}
+@media (min-width:520px){.phone{width:390px;height:844px;border-radius:44px;box-shadow:0 30px 80px rgba(22,32,94,.25),0 0 0 10px #16205e}}
+.view{position:absolute;inset:0 0 82px 0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-top:env(safe-area-inset-top);overscroll-behavior:contain}
+.view::-webkit-scrollbar{display:none}
+.view.enter{animation:viewIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec{padding:0 18px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 8px}
+.sec-h h2{margin:0;font:900 17px/1 var(--sign);text-transform:uppercase;letter-spacing:.03em}
+.meta{font-size:13px;color:var(--ink2)}
+.cap{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--tint);font-size:13px;line-height:1.4;color:var(--ink2)}
+.cap svg{flex:none;width:16px;height:16px;margin-top:1px;stroke:var(--ink2)}
+.cap b{color:var(--ink)}
+.cap button{border:0;background:none;padding:0;color:var(--line);font-weight:800;text-decoration:underline;text-underline-offset:2px;min-height:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 14px;border-radius:999px;border:0;font:800 15px var(--sign);white-space:nowrap}
+.btn.pri{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--pink)}
+.btn.out{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.btn:active{transform:translate(2px,2px)}
+.btn[disabled]{opacity:.35}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wx{display:inline-flex;align-items:center;gap:4px;font:800 12px var(--sign);color:var(--ink2);white-space:nowrap}
+.wx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font:800 14px var(--sign);opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:40}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.grab{display:block;width:42px;height:5px;border-radius:3px;background:var(--rule);margin:0 auto 4px}
 </style>
 </head>
 <body>
+<div class="phone" id="phone">
 
 <style>
-#mapwrap{position:fixed;inset:0;touch-action:none}
+/* TODAY */
+.board{position:relative;background:var(--ink);color:#fff;padding:16px 18px 18px;overflow:hidden}
+.board::after{content:"";position:absolute;right:-40px;top:-30px;width:220px;height:220px;border-radius:50%;background-image:radial-gradient(rgba(255,111,160,.55) 1.5px,transparent 1.7px);background-size:8px 8px}
+.b-top{position:relative;z-index:1;display:flex;align-items:center;gap:10px;font:800 14px var(--sign);text-transform:uppercase;letter-spacing:.05em}
+.lb{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--line);color:var(--lineInk);font:400 24px/1 var(--fat);box-shadow:0 0 0 3px #fff;transition:background .4s}
+.b-zh{position:relative;z-index:1;margin:12px 0 0;font:900 30px/1.1 var(--zh)}
+.b-en{position:relative;z-index:1;font:700 15px var(--sign);opacity:.85}
+.b-wx{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(255,255,255,.14);font:800 12px var(--sign)}
+.b-wx svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trio{position:absolute;right:-6px;top:8px;width:150px;z-index:1;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff);animation:bob 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+.strip{position:relative;z-index:1;height:40px;margin-top:16px}
+.strip .rail{position:absolute;left:10px;right:10px;top:16px;height:8px;border-radius:4px;background:var(--line);transition:background .4s}
+.stn{position:absolute;top:10px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--ink);border:4px solid #fff;transition:background .3s,transform .3s}
+.stn.done{background:#fff}
+.stn.cur{transform:scale(1.25);border-color:var(--pink)}
+.train{position:absolute;top:-10px;width:44px;height:22px;margin-left:-22px;transition:left .9s cubic-bezier(.45,0,.2,1)}
+.train svg{width:44px;height:22px}
+.flapbar{display:flex;align-items:center;gap:12px;background:#0d1440;color:#fff;padding:10px 18px}
+.flapbar .fl-l{font:900 12px/1.15 var(--sign);text-transform:uppercase;letter-spacing:.06em;color:#ffd36b;flex:none}
+.flapbar .fl-l b{display:block;font:900 14px var(--zh);letter-spacing:.1em}
+.flaps{display:flex;gap:3px;overflow:hidden}
+.flap{position:relative;width:30px;height:38px;border-radius:4px;background:#1f2a6e;display:grid;place-items:center;font:900 22px var(--zh)}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0d1440}
+.flap.flip{animation:flip .42s ease-in}
+@keyframes flip{0%{transform:rotateX(0)}45%{transform:rotateX(-90deg);filter:brightness(.6)}55%{transform:rotateX(90deg);filter:brightness(.6)}100%{transform:rotateX(0)}}
+.ticket-wrap{position:relative;margin:16px 18px 0;min-height:176px}
+.ticket{position:absolute;inset:0 0 auto 0;display:grid;grid-template-columns:92px 1fr;background:#fff;border-radius:16px;box-shadow:inset 0 0 0 2.5px var(--ink),5px 5px 0 var(--pink);
+  -webkit-mask:radial-gradient(circle at 92px 0,transparent 10px,#000 10.5px) top/100% 51% no-repeat,radial-gradient(circle at 92px 100%,transparent 10px,#000 10.5px) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle at 92px 0,transparent 10px,#000 10.5px) top/100% 51% no-repeat,radial-gradient(circle at 92px 100%,transparent 10px,#000 10.5px) bottom/100% 51% no-repeat;transition:transform .5s cubic-bezier(.5,0,.6,1),opacity .5s}
+.ticket.tear{transform:translate(120%,-30px) rotate(14deg);opacity:0}
+.ticket.in{animation:tIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes tIn{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.t-stub{padding:14px 12px 14px 14px;background-image:linear-gradient(var(--ink) 50%,transparent 0);background-size:2.5px 10px;background-repeat:repeat-y;background-position:right top;display:flex;flex-direction:column;gap:2px;background-color:var(--line);color:var(--lineInk);border-radius:14px 0 0 14px;transition:background-color .4s}
+.t-stub small{font:900 11px var(--sign);text-transform:uppercase;letter-spacing:.06em}
+.t-stub b{font:400 40px/1 var(--fat)}
+.t-stub span{font:800 12px var(--sign);margin-top:auto}
+.t-main{padding:14px 14px 14px 16px;display:flex;flex-direction:column;gap:4px}
+.t-cat{display:flex;align-items:center;gap:6px;font:800 12px var(--sign);text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+.t-cat i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.t-zh{font:900 26px/1.15 var(--zh);padding-right:70px}
+.t-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.t-acts .btn{min-height:42px;font-size:14px;padding:0 12px}
+.stampbtn{position:absolute;right:10px;top:-14px;z-index:3;width:74px;height:74px;border-radius:50%;border:0;background:var(--pink);color:var(--ink);font:400 15px/1.05 var(--stamp);box-shadow:0 4px 0 rgba(22,32,94,.25);display:grid;place-items:center;text-align:center}
+.stampbtn:active{transform:scale(.94)}
+.stampmark{position:absolute;right:26px;top:40px;z-index:4;width:96px;height:96px;border-radius:50%;border:4px solid #cf2b22;color:#cf2b22;display:grid;place-items:center;text-align:center;font:400 18px/1.05 var(--stamp);pointer-events:none;opacity:0;mix-blend-mode:multiply}
+.stampmark::before{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid #cf2b22}
+.stampmark.go{animation:stamp .5s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes stamp{0%{opacity:0;transform:scale(2.2) rotate(-28deg)}60%{opacity:1;transform:scale(.92) rotate(-10deg)}100%{opacity:1;transform:scale(1) rotate(-12deg)}}
+.daydone{margin:16px 18px 0;padding:22px;border-radius:16px;background:var(--tint);text-align:center;font:900 18px var(--zh)}
+.lu{margin:0;padding:4px 14px;border-radius:16px;box-shadow:inset 0 0 0 2.5px var(--ink)}
+.lu .pod{display:flex;justify-content:space-between;align-items:center;padding:10px 0 2px;font:900 11px var(--sign);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.lu .pod:first-child{padding-top:6px}
+.lu button.r{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;width:100%;min-height:44px;border:0;border-bottom:2px dotted var(--rule);background:none;text-align:left;padding:0}
+.lu .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);font:900 10px var(--sign);font-style:normal}
+.lu .done .n{background:var(--line);border-color:var(--line);color:var(--lineInk)}
+.lu .r span{font:700 15px var(--zh)}
+.lu .done span{color:var(--ink2);font-weight:400}
+.lu .cur span{color:#b3211a;font-weight:900}
+.mini-stamp{font:400 12px var(--stamp);font-style:normal;color:#b3211a;border:2px solid #b3211a;border-radius:999px;padding:0 7px;transform:rotate(-6deg);display:inline-block}
+.pop .mini-stamp{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(-6deg)}}
+.near{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nc{display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:14px;background:var(--tint);border:0;text-align:left;min-height:92px}
+.nc .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.nc b{font:900 15px/1.2 var(--zh)}
+.nc span{font:700 12px var(--sign);color:var(--ink2)}
+</style>
+<section class="view" id="vToday" aria-label="Today"></section>
+
+<style>
+/* MAP */
+#vMap{overflow:hidden}
+.mapwrap{position:absolute;inset:0}
 #map{width:100%;height:100%}
-.mtop{position:fixed;left:0;right:0;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 8px) 12px 0;pointer-events:none}
-.mtop>*{pointer-events:auto}
-.sbar{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 14px;border:0;border-radius:15px;background:var(--panel);box-shadow:var(--shadow);color:var(--muted);text-align:left;font-size:16px}
-.sbar b{color:var(--ink);font-weight:700}
-.chips{display:flex;gap:7px;overflow-x:auto;padding:9px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.07)}
-.chip .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.chip[aria-pressed=true] .n{color:inherit;opacity:.65}
-.mside{position:fixed;right:12px;z-index:4;display:flex;flex-direction:column;gap:8px;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transition:bottom .25s}
-.mside button{width:46px;height:46px;border-radius:14px;border:0;background:var(--panel);box-shadow:var(--shadow);font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1.05}
-.mside button[aria-pressed=false]{color:var(--muted)}
-.mquick{position:fixed;left:12px;right:70px;z-index:4;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transition:bottom .25s}
-.mquick::-webkit-scrollbar{display:none}
-.mquick button{flex:none;height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--panel);box-shadow:var(--shadow);font-size:13px;font-weight:600}
-body.carded .mside,body.carded .mquick{bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 186px)}
-.pcard{position:fixed;left:10px;right:10px;z-index:6;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 10px);background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:14px 14px 12px;transform:translateY(130%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-.pcard.on{transform:none}
-.pcard .cat{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.pcard h3{margin:3px 40px 4px 0;font-size:19px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pcard .meta{font-size:14px;color:var(--muted);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pcard .row3{display:grid;grid-template-columns:1fr 1fr 52px;gap:8px}
-.pcard .x{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:var(--sunk);font-size:15px}
-.install{position:fixed;left:12px;right:12px;z-index:7;top:calc(env(safe-area-inset-top) + 108px);background:var(--panel);border-radius:18px;box-shadow:var(--shadow);padding:14px 14px 12px}
-.install b{display:block;font-size:16px;margin-bottom:4px}
+.m-top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;z-index:3}
+.m-search{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 16px;border-radius:999px;border:0;background:#fff;box-shadow:inset 0 0 0 2.5px var(--ink),4px 4px 0 var(--pink);font-size:16px;color:var(--ink2);text-align:left}
+.m-days{display:flex;gap:8px;padding:10px 2px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.m-days button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 5px;border-radius:999px;border:0;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);font:800 13px var(--sign)}
+.m-days button i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--lc);color:var(--li);font:400 16px/1 var(--fat);font-style:normal}
+.m-days button.all{padding:0 14px}
+.m-key{display:inline-block;margin:0;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:inset 0 0 0 1.5px var(--rule);font:700 12px var(--sign);color:var(--ink2)}
+.m-key:empty{display:none}
+.m-days button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--pink)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:3;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 0 0 2.5px var(--ink);padding:8px 18px 12px;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sheet.up{transform:none}
+.row{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;min-height:54px;border:0;border-bottom:2px dotted var(--rule);width:100%;background:none;text-align:left;padding:4px 0}
+.row:last-child{border-bottom:0}
+.row .ri{width:38px;height:38px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff}
+.row b{display:block;font:900 16px/1.25 var(--zh)}
+.row span.s{font:700 12px var(--sign);color:var(--ink2)}
+.row em{font:800 13px var(--sign);font-style:normal;color:var(--ink2);white-space:nowrap}
+</style>
+<section class="view" id="vMap" aria-label="Map" hidden>
+  <div class="mapwrap"><div id="map" role="img" aria-label="Map of central Chongqing with the selected day's line"></div></div>
+  <div class="m-top"><button class="m-search" id="mSearch"><svg class="ic" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16"/></svg><span>Search 147 places</span></button>
+    <div class="m-days" id="mDays" role="group" aria-label="Show a day's line"></div><p class="m-key" id="mKey"></p></div>
+  <div class="sheet" id="sheet"><i class="grab"></i><div class="sec-h" style="margin:4px 0 6px"><h2 id="sheetH">Near you</h2><span class="meta">within 1 km</span></div><div id="sheetCap"></div><div id="rows"></div></div>
+</section>
+
+<style>
+/* EXPLORE */
+.x-head{padding:16px 18px 0}
+.x-head h1{margin:0;font:400 38px/1 var(--fat)}
+.x-head p{margin:4px 0 0;font:700 14px var(--sign);color:var(--ink2)}
+.x-search{display:flex;align-items:center;gap:10px;height:50px;margin:14px 18px 0;padding:0 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--ink),4px 4px 0 var(--pink)}
+.x-search input{flex:1;border:0;outline:0;background:none;font-size:16px;color:var(--ink)}
+.x-search input::placeholder{color:var(--ink2)}
+.x-from{display:flex;align-items:center;gap:8px;margin:12px 18px 0;font:800 13px var(--sign);color:var(--ink2)}
+.x-from select{appearance:none;-webkit-appearance:none;max-width:230px;min-height:38px;padding:0 30px 0 12px;border-radius:999px;border:0;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center/11px;color:#fff;font:800 13px var(--sign);text-overflow:ellipsis}
+.crave{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cv{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:86px;padding:10px;border-radius:14px;border:0;background:var(--c);color:#fff;text-align:left;overflow:hidden;transition:opacity .2s}
+.cv::after{content:"";position:absolute;right:-14px;bottom:-14px;width:60px;height:60px;border-radius:50%;background-image:radial-gradient(rgba(255,255,255,.4) 1.3px,transparent 1.5px);background-size:6px 6px}
+.cv svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cv b{font:900 15px/1.1 var(--zh);margin-top:auto}
+.cv span{font:800 11px var(--sign)}
+.cv[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--ink)}
+.cv.dim[aria-pressed=false]{opacity:.5}
+.areas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 18px 4px;margin:0 -18px}
+.chip{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:0;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);font:800 13px var(--sign);color:var(--ink);white-space:nowrap}
+.chip small{font-size:12px;font-weight:700;color:var(--ink2);margin-left:4px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip[aria-pressed=true] small{color:#c9cff0}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border-radius:999px;box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden;flex:none}
+.seg button{min-height:34px;padding:0 12px;border:0;background:none;font:800 12px var(--sign)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.res .row{grid-template-columns:38px 1fr auto 40px}
+.res .row>button:first-of-type{border:0;background:none;text-align:left;padding:0;min-height:44px}
+.addb{width:40px;height:40px;border-radius:50%;border:0;background:var(--tint);color:var(--ink);font:900 20px/1 var(--sign);display:grid;place-items:center}
+.addb.in{background:var(--line);color:var(--lineInk);font-size:15px}
+.empty{padding:20px 0;text-align:center;color:var(--ink2);font-size:14px;margin:0}
+</style>
+<section class="view" id="vExplore" aria-label="Explore" hidden></section>
+
+<style>
+/* PLACE */
+.p-head{position:relative;height:230px;color:#fff;overflow:hidden}
+.p-head::before{content:"";position:absolute;inset:-20px;background-image:radial-gradient(rgba(255,255,255,.35) 1.6px,transparent 1.8px);background-size:9px 9px;animation:drift 12s linear infinite}
+@keyframes drift{to{transform:translate(9px,9px)}}
+.p-back{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);display:grid;place-items:center}
+.p-big{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:110px;height:110px;stroke:#fff;stroke-width:1.5;fill:none}
+.p-badge{position:absolute;right:16px;bottom:16px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 12px;font:800 13px var(--sign)}
+.p-body{padding:16px 18px 30px}
+.p-zh{margin:0;font:900 32px/1.15 var(--zh)}
+.p-en{font:700 15px var(--sign);color:var(--ink2);margin-top:2px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+.facts div{border-radius:14px;background:var(--tint);padding:10px 12px}
+.facts b{display:block;font:400 20px/1.1 var(--fat)}
+.facts span{font:700 12px var(--sign);color:var(--ink2)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.acts3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.acts3 .btn{font-size:13px;min-height:44px;padding:0 8px}
+.tip{margin-top:16px}
+.tip h2{margin:0;font:900 13px var(--sign);text-transform:uppercase;letter-spacing:.05em;color:#b3211a}
+.tip p{margin:2px 0 0;font-size:16px;text-wrap:pretty}
+</style>
+<section class="view" id="vPlace" aria-label="Place" hidden></section>
+
+<style>
+/* PLAN */
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:14px 18px 0}
+.days button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;border:0;background:#fff;box-shadow:inset 0 0 0 2px var(--rule);font:700 11px var(--sign);color:var(--ink2)}
+.days button i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--lc);color:var(--li);font:400 18px/1 var(--fat);font-style:normal}
+.days button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink),3px 3px 0 var(--pink);color:var(--ink)}
+.p-title{padding:16px 18px 0;margin:0;font:400 38px/1 var(--fat);color:var(--line);transition:color .4s}
+.p-sub{padding:4px 18px 0;font:900 17px var(--zh)}
+.wxcap{padding:4px 18px 0;font:700 12px var(--sign);color:var(--ink2)}
+.tl{position:relative;list-style:none;margin:10px 0 0;padding:0 18px}
+.tl::before{content:"";position:absolute;left:31px;top:8px;bottom:8px;width:10px;border-radius:5px;background:var(--line);transition:background .4s}
+.podh{position:relative;display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px 34px;padding:6px 10px;border-radius:10px;background:var(--tint);font:900 12px var(--sign);text-transform:uppercase;letter-spacing:.06em}
+.free{margin:0 0 0 34px;padding:8px 10px;border:2px dashed var(--rule);border-radius:12px;font:700 13px var(--sign);color:var(--ink2);background:#fff;position:relative}
+.st{position:relative;display:grid;grid-template-columns:36px 1fr 44px;align-items:center;min-height:56px;background:#fff;border-radius:12px;transition:box-shadow .2s,transform .2s}
+.st .sd{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--ink);display:grid;place-items:center;font:900 10px/1 var(--sign);font-style:normal;justify-self:center}
+.st.done .sd{background:var(--line);border-color:var(--line);color:var(--lineInk)}
+.st .body{border:0;background:none;text-align:left;padding:6px 0 6px 8px;min-height:52px}
+.st b{font:900 17px/1.2 var(--zh)}
+.st small{display:block;font:700 12px var(--sign);color:var(--ink2)}
+.st .note{display:block;font:400 13px/1.35 var(--sign);color:var(--ink);margin-top:2px}
+.st .mini-stamp{margin-left:6px;vertical-align:2px}
+.handle{width:44px;height:44px;border:0;background:none;color:var(--ink2);display:grid;place-items:center;touch-action:none;cursor:grab}
+.st.drag{z-index:5;box-shadow:0 10px 30px rgba(22,32,94,.25),inset 0 0 0 2.5px var(--ink);transform:scale(1.02)}
+.hop{margin-left:44px;padding:2px 0;font:700 12px var(--sign);color:var(--ink2)}
+.tl.cascade>*{animation:cas .4s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes cas{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.flight{position:relative;display:flex;align-items:center;gap:10px;margin:6px 0 0 34px;padding:10px 12px;border-radius:12px;background:var(--ink);color:#fff;font:800 13px var(--sign)}
+.flight svg{width:22px;height:22px;fill:#fff;stroke:none}
+.note2{padding:14px 18px 24px;font-size:13px;color:var(--ink2)}
+.note2 button{border:0;background:none;padding:0;color:var(--line);font-weight:800;text-decoration:underline}
+/* action sheet */
+.scrim{position:absolute;inset:0;z-index:30;background:rgba(13,20,64,.45);opacity:0;transition:opacity .25s}
+.scrim.on{opacity:1}
+.as{position:absolute;left:0;right:0;bottom:0;z-index:31;background:#fff;border-radius:22px 22px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.as.on{transform:none}
+.as h3{margin:6px 0 2px;font:900 20px var(--zh)}
+.as p{margin:0 0 10px;font:700 13px var(--sign);color:var(--ink2)}
+.as .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.as .full{grid-column:1/-1}
+.as .lbl{grid-column:1/-1;margin-top:6px;font:900 11px var(--sign);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.as .daysrow{grid-column:1/-1;display:flex;gap:8px}
+.as .daysrow button{flex:1;min-height:46px;border-radius:14px;border:0;background:var(--lc);color:var(--li);font:400 18px var(--fat)}
+.as .daysrow button[disabled]{opacity:.25}
+.as .daysrow button.sel{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--ink)}
+</style>
+<section class="view" id="vPlan" aria-label="Plan" hidden></section>
+
+<style>
+.tabs{position:absolute;left:0;right:0;bottom:0;height:82px;padding:8px 6px calc(env(safe-area-inset-bottom) + 18px);display:grid;grid-template-columns:repeat(4,1fr);background:#fff;box-shadow:0 -2.5px 0 var(--ink);z-index:10}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:800 11px var(--sign);color:var(--ink2)}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs button[aria-selected=true] svg{stroke-width:2.6;color:#cf2b22}
+</style>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-v="vToday" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
+  <button role="tab" data-v="vMap" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Map</button>
+  <button role="tab" data-v="vExplore" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16"/></svg>Explore</button>
+  <button role="tab" data-v="vPlan" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 5v14M5 7h14M5 12h10M5 17h12"/></svg>Plan</button>
+</nav>
+<div class="scrim" id="scrim" hidden></div>
+<div class="as" id="as" role="dialog" aria-modal="true" aria-labelledby="asH" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<style>
+.driver{position:absolute;inset:0;z-index:50;background:#fff;color:var(--ink);display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);text-align:center}
+.driver .ask{font:400 24px var(--zh);color:#b3211a;margin-bottom:18px}
+.driver .big{font:900 clamp(34px,11vw,60px)/1.15 var(--zh);word-break:break-word}
+.driver .addr{font:700 clamp(20px,6vw,28px)/1.35 var(--zh);margin-top:16px;color:var(--ink2)}
+.driver .en{font-size:15px;color:var(--ink2);margin-top:18px}
+.driver .btn{margin:28px auto 0;min-width:180px}
+.install{position:absolute;left:12px;right:12px;bottom:96px;z-index:45;background:#fff;border-radius:18px;box-shadow:0 0 0 2.5px var(--ink),5px 5px 0 var(--pink);padding:14px 14px 12px}
+.install b{display:block;font:900 16px var(--sign);margin-bottom:4px}
 .install ol{margin:6px 0 10px;padding-left:20px;font-size:14px;line-height:1.6}
 .install .share{display:inline-block;width:18px;height:18px;vertical-align:-3px}
-.install .row{display:flex;gap:8px}
-.install .row .btn{flex:1;min-height:40px;font-size:14px}
+.install .row2{display:flex;gap:8px}
+.install .row2 .btn{flex:1;min-height:44px;font-size:14px}
+a.btn{text-decoration:none}
+.p-body .meta a{color:var(--line);font-weight:800}
 </style>
-<div id="mapwrap"><div id="map" role="img" aria-label="Map of Chongqing with every wishlist place"></div></div>
-<div class="mtop" id="mtop">
-  <button class="sbar" id="sbar"><b>重庆</b> Search places, dishes, areas</button>
-  <div class="chips" id="mchips" role="toolbar" aria-label="Show one category on the map"></div>
-</div>
-<div class="mquick" id="mquick">
-  <button data-go="hotel">Hotel</button><button data-go="gyq">Guanyinqiao</button><button data-go="zw">紫薇路 bars</button><button data-go="nb">Nanbin Rd</button><button data-go="air">Airport</button><button data-go="all">Everything</button>
-</div>
-<div class="mside" id="mside">
-  <button id="bRings" aria-pressed="true" aria-label="Distance rings">km<br>rings</button>
-  <button id="bHotel" aria-label="Back to the hotel">Hotel</button>
-</div>
-<div class="pcard" id="pcard" aria-live="polite"></div>
+<div class="driver" id="driver" hidden role="dialog" aria-modal="true" aria-label="Card to show the taxi driver"></div>
 <div class="install" id="install" hidden>
   <img src="icons/icon-192.png" alt="" width="52" height="52" style="float:right;border-radius:12px;margin:0 0 6px 10px"><b>Add this to your Home Screen</b>
-  <span style="font-size:14px;color:var(--muted)">It opens full screen like an app, and works offline once opened.</span>
+  <span class="meta">It opens full screen like an app, and works offline once opened.</span>
   <ol><li>Tap <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <b style="display:inline">Share</b> in Safari's toolbar</li><li>Scroll down, tap <b style="display:inline">Add to Home Screen</b></li><li>Tap <b style="display:inline">Add</b></li></ol>
-  <div class="row"><button class="btn soft" id="instLater">Later</button><button class="btn pri" id="instDone">Done, hide this</button></div>
+  <div class="row2"><button class="btn out" id="instLater">Later</button><button class="btn pri" id="instDone">Done, hide this</button></div>
+</div>
 </div>
 
-<style>
-.page{position:fixed;left:0;right:0;top:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));z-index:8;background:var(--bg);display:flex;flex-direction:column}
-.phead{padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;flex:none}
-.phead h1{font-size:32px;line-height:1.1;margin:4px 0 10px;letter-spacing:-.01em}
-.phead .sub{color:var(--muted);font-size:14px;margin:-6px 0 10px}
-.pbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:24px}
-.search{display:flex;align-items:center;gap:8px;height:44px;border-radius:12px;background:var(--sunk);padding:0 12px}
-.search input{flex:1;border:0;background:transparent;font-size:16px;outline:none;height:42px}
-.search button{border:0;background:none;color:var(--muted);width:30px;height:30px}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sunk);border-radius:11px;padding:3px;gap:3px;margin-top:10px}
-.seg button{height:34px;border:0;border-radius:9px;background:transparent;font-size:14px;font-weight:600;color:var(--muted)}
-.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.lchips{padding:10px 16px 2px;margin:0}
-.group{margin:10px 12px 0;background:var(--panel);border-radius:16px;overflow:hidden}
-.gh{padding:16px 16px 4px;font-size:13px;color:var(--muted);font-weight:600}
-.item{display:grid;grid-template-columns:12px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 4px 10px 14px;min-height:62px;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
-.group .item:first-child{border-top:0}
-.item .nm{font-weight:600;line-height:1.3;font-size:16px}
-.item .sm{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.item .km{text-align:right;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.item .km b{display:block;color:var(--ink);font-size:15px}
-.hbtn{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--muted)}
-.hbtn svg{width:22px;height:22px}
-.hbtn[aria-pressed=true]{color:var(--accent)}
-.hbtn[aria-pressed=true] svg{fill:currentColor}
-.empty{padding:28px 24px;text-align:center;color:var(--muted);line-height:1.55}
-.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
-.foot{padding:16px 20px;color:var(--muted);font-size:12px;line-height:1.5}
-.prog{margin:4px 16px 0;height:8px;border-radius:9px;background:var(--sunk);overflow:hidden}
-.prog i{display:block;height:100%;background:var(--good);border-radius:9px;transition:width .3s}
-</style>
-<section class="page" id="pgList" hidden aria-label="Places list">
-  <div class="phead">
-    <h1>Places</h1>
-    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="lq" type="search" placeholder="火锅, noodles, Guanyinqiao, temple…" autocomplete="off" enterkeyhint="search" aria-label="Search places"><button id="lqx" aria-label="Clear search" hidden>✕</button></label>
-    <div class="seg" id="lsort" role="group" aria-label="Sort"><button data-s="near" aria-pressed="true">Nearest</button><button data-s="top" aria-pressed="false">Top rated</button><button data-s="az" aria-pressed="false">A–Z</button></div>
-  </div>
-  <div class="pbody" id="lbody"><div class="chips lchips" id="lchips"></div><div id="list"></div></div>
-</section>
-
-<section class="page" id="pgDist" hidden aria-label="Distance calculator">
-  <div class="phead"><h1>Distance</h1><p class="sub">How far is it from one place to another?</p></div>
-  <div class="pbody" id="dbody"></div>
-</section>
-
-<section class="page" id="pgSaved" hidden aria-label="Saved places">
-  <div class="phead"><h1>Saved</h1>
-    <div class="seg" id="ssw" role="group" aria-label="Which list"><button data-s="want" aria-pressed="true">Want to go</button><button data-s="been" aria-pressed="false">Been there</button></div>
-  </div>
-  <div class="pbody" id="sbody"></div>
-</section>
-
-<style>
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabbar button{height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);position:relative}
-.tabbar svg{width:25px;height:25px}
-.tabbar button[aria-selected=true]{color:var(--accent)}
-.tabbar .badge{position:absolute;top:6px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;line-height:18px}
-</style>
-<nav class="tabbar" role="tablist" aria-label="Sections">
-  <button role="tab" data-tab="map" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
-  <button role="tab" data-tab="list" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor"/></svg>List</button>
-  <button role="tab" data-tab="dist" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 16.5 17 7.5" stroke-dasharray="2.5 2.5"/></svg>Distance</button>
-  <button role="tab" data-tab="saved" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Saved<span class="badge" id="badge" hidden></span></button>
-</nav>
-
-<style>
-.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
-.scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:88dvh;background:var(--bg);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
-.sheet.on{transform:none}
-.sgrab{flex:none;padding:8px 0 4px;touch-action:none}
-.sgrab i{display:block;width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto}
-.sbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 22px;overscroll-behavior:contain}
-.d-cat{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:7px}
-.d-h{font-size:24px;line-height:1.2;margin:4px 0 10px}
-.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.pill{font-size:13px;border-radius:999px;padding:5px 11px;background:var(--panel);border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
-.d-p{margin:8px 0;font-size:16px;line-height:1.55}
-.d-p .l{color:var(--muted)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.grid2 .wide{grid-column:1/-1}
-.d-sec{font-size:13px;color:var(--muted);font-weight:600;margin:18px 0 6px}
-.picker .sbody{padding-top:0}
-.pick-s{position:sticky;top:0;background:var(--bg);padding:6px 0 8px;z-index:1}
-.prow{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
-.prow small{display:block;color:var(--muted);font-size:13px}
-.prow i{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap}
-.driver{position:fixed;inset:0;z-index:40;background:#fffdf8;color:#111;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);text-align:center}
-.driver .ask{font-size:22px;color:#a33;font-weight:700;margin-bottom:18px}
-.driver .big{font-size:clamp(34px,11vw,64px);font-weight:800;line-height:1.15;word-break:break-word}
-.driver .addr{font-size:clamp(20px,6vw,30px);margin-top:16px;line-height:1.35;color:#333}
-.driver .en{font-size:15px;color:#777;margin-top:18px}
-.driver .btn{margin:28px auto 0;min-width:180px;background:#111;color:#fff;border-color:#111}
-.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-</style>
-<div class="scrim" id="scrim"></div>
-<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Place details"><div class="sgrab" id="sgrab"><i></i></div><div class="sbody" id="sbodyD"></div></section>
-<section class="sheet picker" id="picker" role="dialog" aria-modal="true" aria-label="Pick a place"><div class="sgrab"><i></i></div><div class="sbody" id="pbodyP"></div></section>
-<div class="driver" id="driver" hidden role="dialog" aria-modal="true" aria-label="Card to show the taxi driver"></div>
-<div class="toast" id="toast" role="status"></div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script src="echarts.min.js"></script>
 <script>
 {
-const CATS={"Hotpot":["#d1342f","Hotpot"],"Restaurant":["#e07b1f","Restaurants"],"Noodles & breakfast":["#c9a227","Noodles & breakfast"],
- "Snacks & gifts":["#c4448f","Snacks & gifts"],"Dessert & drinks":["#8a5cc7","Desserts & drinks"],"Sightseeing":["#2f74c0","Sightseeing"],
- "Night view":["#33415c","Night views"],"Shopping":["#1f9a8a","Shopping"],"Temple":["#a8742b","Temples"],"Nature":["#3f9a4a","Nature"],
- "Bars":["#6b2d5c","Bars"],"Transport":["#3b4a5a","Airport"],"Find ownself":["#7a7f87","Find ownself"]};
-const PLANE='path://M12 2c.8 0 1.5.7 1.5 1.5V9l8 5v2l-8-2.5V19l2 1.5V22L12 21l-3.5 1v-1.5l2-1.5v-5.5L2.5 16v-2l8-5V3.5C10.5 2.7 11.2 2 12 2z';
-const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
-const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color;};
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let P,chart,HOTEL,tab='map',mapCat=null,listCat=null,lq='',sortBy='near',ringsOn=true,cardIt=null,openIt=null,savedView='want';
-let calc={a:null,b:null},route=null,pickFor=null;
-const want=new Set(store.get('cqv2-want',[])),been=new Set(store.get('cqv2-been',[]));
-const saveSets=()=>{store.set('cqv2-want',[...want]);store.set('cqv2-been',[...been]);updBadge();};
-
-/* geometry and helpers */
-function hav(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const x=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
-function ring(lat,lng,km){const p=[],dLa=km/110.57,dLo=km/(111.32*Math.cos(lat*Math.PI/180));for(let i=0;i<=72;i++){const a=i/72*2*Math.PI;p.push([lng+dLo*Math.cos(a),lat+dLa*Math.sin(a)]);}return p;}
-function distInfo(a,b){const km=hav(a,b),road=km<.05?0:km*(km<3?1.4:1.3),walk=Math.max(1,Math.round(km*14)),taxi=Math.round(5+road*2.4);
-  const how=km<.05?'Same spot':km<=1.2?'Walk':km<=3?'Short taxi, or walk if you like stairs':km<=15?'Taxi or metro':'Taxi, metro or Didi: plan a half day';return{km,road,walk,taxi,how};}
-const fmtMin=m=>m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;
-const key=it=>it.row!=null?'r'+it.row:'hotel';
-const cat=it=>it.cat==='hotel'?['var(--accent)','Your hotel']:CATS[it.cat];
-const priceTxt=p=>p==null||p===''||p===0?'':/^[¥￥]/.test(String(p))?String(p)+' /pax':/free/i.test(String(p))?'Free':'¥'+p+' /pax';
-const ratingTxt=it=>it.rating?`★ ${it.rating.toFixed(1)} ${it.rsrc==='mine'?'my score':it.rsrc==='amap'?'Amap':'Trip.com'}`:'';
+const CAT={'Hotpot':['Hotpot','火锅','#cf2b22','M4 11h16v2.5A6.5 6.5 0 0 1 13.5 20h-3A6.5 6.5 0 0 1 4 13.5zM2 11h20M8.5 7.5c0-1.2 1.2-1.2 1.2-2.5M12 7.5c0-1.2 1.2-1.2 1.2-2.5M15.5 7.5c0-1.2 1.2-1.2 1.2-2.5'],
+ 'Noodles & breakfast':['Noodles','面·早餐','#8f5c00','M4 12h16a8 8 0 0 1-16 0zM7 9.5c1-2 2 0 3-2s2 0 3-2 2 0 3-2'],
+ 'Restaurant':['Restaurants','餐馆','#b44a14','M4 12h16a8 8 0 0 1-16 0zM13 3.5 10 10M18 4.5l-4.5 5.5'],
+ 'Snacks & gifts':['Snacks','小吃','#b8286a','M6 18 18 6M8.5 12.5a2.2 2.2 0 1 0 3.1 3.1M11.5 9.5a2.2 2.2 0 1 0 3.1 3.1'],'Dessert & drinks':['Desserts','甜品','#7a55c7','M7.5 10a4.5 4.5 0 0 1 9 0zM7.5 10 12 21l4.5-11'],
+ 'Bars':['Bars','清吧','#a3226f','M5 5h14l-7 8zM12 13v6M8 19h8'],
+ 'Sightseeing':['Sights','景点','#2b3fa8','M4 8h4l2-2.5h4L16 8h4v11H4zM12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6'],'Night view':['Night views','夜景','#1b2a6b','M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z'],
+ 'Shopping':['Shopping','逛街','#00736f','M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0'],'Temple':['Temples','寺庙','#8a4a1c','M3 9.5 12 4l9 5.5M5.5 9.5V19h13V9.5M10 19v-4.5h4V19'],
+ 'Nature':['Nature','自然','#1d7f47','M5 19C5 9.5 11 5 19 5c0 8-4.5 14-14 14zM5 19l8-8'],
+ 'Transport':['Airport','机场','#16205e','M12 3c.7 0 1.2.6 1.2 1.3V9l7 4.2v1.8l-7-2.1V17l1.7 1.3V20L12 19.2 9.1 20v-1.7l1.7-1.3v-4.1l-7 2.1v-1.8l7-4.2V4.3C10.8 3.6 11.3 3 12 3z'],
+ 'Find ownself':['Find ownself','自己找','#5b6080','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16'],hotel:['Hotel','酒店','#16205e','M4 11 12 4l8 7v9h-5v-6H9v6H4z']};
+const CRAVE=['Hotpot','Noodles & breakfast','Restaurant','Snacks & gifts','Dessert & drinks','Bars','Sightseeing','Night view','Shopping','Temple','Nature'];
+const FOOD=['Hotpot','Noodles & breakfast','Restaurant','Snacks & gifts','Dessert & drinks'];
+const LINE=['#cf2b22','#2b3fa8','#1d7f47','#f0a800','#7a55c7'], LINE_INK=['#fff','#fff','#fff','#16205e','#fff'];
+const DAYS=[{d:'Wed 24 Feb',zh:'到站·解放碑线',en:'Arrive & Jiefangbei'},{d:'Thu 25 Feb',zh:'老街与江线',en:'Old lanes & the river'},{d:'Fri 26 Feb',zh:'李子坝·观音桥线',en:'Liziba & Guanyinqiao'},{d:'Sat 27 Feb',zh:'磁器口·博物馆线',en:'Ciqikou & museums'},{d:'Sun 28 Feb',zh:'最后一口线',en:'Last bites & fly home'}];
+const PODS=['Early morning','Morning','Afternoon','Evening','Night'], PODZH={'Early morning':'清晨','Morning':'上午','Afternoon':'下午','Evening':'傍晚','Night':'夜晚'};
+const PODHRS={'Early morning':[5,8],'Morning':[8,12],'Afternoon':[12,17],'Evening':[17,20],'Night':[20,24]};
+/* the plan is itinerary.json, exported from the Itinerary tab of the trip spreadsheet; changes made on the phone stay on the phone */
+let SHEET_PLAN=[[],[],[],[],[]];
+const FLIGHTS={1:{at:'start',t:'Flight 3U8196 from KL · lands ~05:00'},5:{at:'end',t:'Flight 3U8195 to KL · departs ~18:50'}};
+const STORE='cq-trip-metrozine';
+/* which trip day it is in Chongqing (UTC+8): before the trip it previews Day 1, after it shows Day 5 */
+const TRIP0=Date.UTC(2027,1,24)/864e5;
+const cqDayNum=()=>Math.floor((Date.now()+8*36e5)/864e5);
+const tripDay=()=>{const d=cqDayNum()-TRIP0+1;return d<1?1:d>5?5:d;};
+const daysToGo=()=>TRIP0-cqDayNum();
+let P,H,BY,chart,day=1,todayDay=1,mapDay=1,ST,WX=null,loc={pos:null,state:'idle',far:false};
+function freshState(){let u=0;const plan=SHEET_PLAN.map(d=>d.map(s=>({...s,id:'s'+(u++)})));
+  /* bring over the hearts from the previous version of the app */
+  let want=[];try{want=(JSON.parse(localStorage.getItem('cqv2-want'))||[]).filter(k=>/^r\d+$/.test(k)).map(k=>+k.slice(1));}catch(e){}
+  return {plan,stamped:[],stampOrder:[],want,sheet:SHEET_STAMP};}
+let SHEET_STAMP='';
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.plan){s.want=s.want||[];return s;}}catch(e){}return freshState();}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(ST));}catch(e){}}
+const isStamped=id=>ST.stamped.includes(id);
+function setStamp(id,on){ST.stamped=ST.stamped.filter(x=>x!==id);ST.stampOrder=ST.stampOrder.filter(x=>x!==id);if(on){ST.stamped.push(id);ST.stampOrder.push(id);}save();}
 const amapNav=(it,mode)=>`https://uri.amap.com/navigation?to=${it.lng},${it.lat},${encodeURIComponent(it.name)}&mode=${mode}&coordinate=gaode&callnative=1`;
-const amapPin=it=>`https://uri.amap.com/marker?position=${it.lng},${it.lat}&name=${encodeURIComponent(it.name)}&coordinate=gaode&callnative=1`;
+const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const x=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
+const hop=k=>k<=1.2?`Walk ${Math.max(2,Math.round(k*14))} min`:k<=8?`Taxi ${Math.round(5+k*1.35*2.4)} min`:`Taxi ${Math.round(10+k*1.9)} min`;
+const fmtK=k=>k<1?Math.round(k*1000)+' m':k.toFixed(1)+' km';
+const zh=n=>{const s=String(n).replace(/[（(][^）)]*[）)]/g,'').trim();return /[一-鿿]/.test(s)?s.replace(/\s+[A-Za-z][\w .'&!-]*$/,'').trim():s;};
+const icon=(cat,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${(CAT[cat]||CAT.Sightseeing)[3]}"/></svg>`;
+const item=s=>s.r===0?{row:0,name:'SENSE SCENE HOTEL',cat:'hotel',lat:H.lat,lng:H.lng,km:0,area:'Minsheng Rd, Jiefangbei'}:BY[s.r];
+const flapTxt=it=>{const l=label(it);return (l.replace(/\s+[A-Za-z].*$/,'')||l).slice(0,6);};
+const label=it=>it.cat==='hotel'?'酒店 Hotel':it.cat==='Transport'?'江北机场 Airport':zh(it.name);
+function setLine(d){const r=document.documentElement.style;r.setProperty('--line',LINE[d-1]);r.setProperty('--lineInk',LINE_INK[d-1]);}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800);}
-const mapped=()=>P.items.filter(i=>i.lat!=null);
-const points=()=>[HOTEL].concat(mapped());
-function matches(it,q){if(!q)return true;const s=[it.name,it.what,it.area,it.tips,CATS[it.cat]?.[1]].join(' ').toLowerCase();return q.split(/\s+/).every(w=>s.includes(w));}
+const TRAIN=`<svg viewBox="0 0 44 22" aria-hidden="true"><rect x="2" y="2" width="40" height="14" rx="5" fill="#ffd36b" stroke="#16205e" stroke-width="2"/><rect x="7" y="5" width="7" height="6" rx="1.5" fill="#16205e"/><rect x="17" y="5" width="7" height="6" rx="1.5" fill="#16205e"/><rect x="27" y="5" width="7" height="6" rx="1.5" fill="#16205e"/><path d="M38 5h2v6h-2z" fill="#ff6fa0"/><path d="M8 19h28" stroke="#16205e" stroke-width="2" stroke-linecap="round"/></svg>`;
 
-/* ---------- map ---------- */
-function option(){
-  const ink=css('--ink'),muted=css('--muted'),panel=css('--panel'),acc=css('--accent'),ring_=acc,H=HOTEL,s=[];
-  s.push({type:'lines',coordinateSystem:'geo',polyline:true,silent:true,zlevel:1,lineStyle:{color:css('--river'),width:5,opacity:.85,cap:'round',join:'round'},data:P.rivers.map(r=>({coords:r.coords}))});
-  if(ringsOn){s.push({type:'lines',coordinateSystem:'geo',polyline:true,silent:true,zlevel:2,lineStyle:{color:ring_,width:1,type:'dashed',opacity:.45},data:[1,3,5,10,20].map(k=>({coords:ring(H.lat,H.lng,k)}))});
-    s.push({type:'scatter',coordinateSystem:'geo',silent:true,zlevel:2,symbolSize:0,label:{show:true,formatter:'{b}',color:ring_,fontSize:11,position:'top'},data:[1,3,5,10,20].map(k=>({name:k+' km',value:[H.lng,H.lat+k/110.57]}))});}
-  for(const [c,[color]] of Object.entries(CATS)){
-    const tr=c==='Transport',data=mapped().filter(it=>it.cat===c&&onMap(it)).map(it=>{
-      const sel=cardIt&&key(cardIt)===key(it),fav=want.has(key(it)),L=LAB[key(it)];
-      return{name:it.name,value:[it.lng,it.lat],it,symbolSize:tr?24:sel?20:fav?15:12,
-        label:L?{show:true,formatter:L.t,position:'inside',offset:[L.dx,L.dy],align:L.al,verticalAlign:L.va,fontWeight:sel?'bold':'normal'}:{show:tr},
-        itemStyle:it.approx?{color:panel,borderColor:color,borderWidth:2.4}:{color,borderColor:sel?ink:fav?acc:panel,borderWidth:sel?3:fav?2.4:1.4}};});
-    s.push({type:'scatter',name:c,coordinateSystem:'geo',zlevel:3,symbol:tr?PLANE:'circle',data,
-      label:{show:false,formatter:'{b}',position:'right',fontSize:11,color:ink,textBorderColor:panel,textBorderWidth:3}});
+/* ---------- location: phone GPS (converted to Amap's GCJ-02) → last 打卡 → hotel ---------- */
+function wgs2gcj(lat,lng){const a=6378245,ee=0.00669342162296594323,PI=Math.PI;
+  const tl=(x,y)=>{let r=-100+2*x+3*y+.2*y*y+.1*x*y+.2*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*PI)+20*Math.sin(2*x*PI))*2/3;r+=(20*Math.sin(y*PI)+40*Math.sin(y/3*PI))*2/3;r+=(160*Math.sin(y/12*PI)+320*Math.sin(y*PI/30))*2/3;return r;};
+  const tg=(x,y)=>{let r=300+x+2*y+.1*x*x+.1*x*y+.1*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*PI)+20*Math.sin(2*x*PI))*2/3;r+=(20*Math.sin(x*PI)+40*Math.sin(x/3*PI))*2/3;r+=(150*Math.sin(x/12*PI)+300*Math.sin(x/30*PI))*2/3;return r;};
+  if(lng<72.004||lng>137.8347||lat<.8293||lat>55.8271)return {lat,lng};
+  let dLat=tl(lng-105,lat-35),dLng=tg(lng-105,lat-35);const rl=lat/180*PI;let m=Math.sin(rl);m=1-ee*m*m;const sm=Math.sqrt(m);
+  dLat=dLat*180/((a*(1-ee))/(m*sm)*PI);dLng=dLng*180/(a/sm*Math.cos(rl)*PI);return {lat:lat+dLat,lng:lng+dLng};}
+function askGPS(then){
+  if(!navigator.geolocation){loc.state='none';then&&then();return;}
+  loc.state='asking';
+  try{navigator.geolocation.getCurrentPosition(p=>{const g=wgs2gcj(p.coords.latitude,p.coords.longitude);loc.pos=g;loc.far=hav(g,H)>60;loc.state='on';then&&then();},
+    ()=>{loc.state='denied';then&&then();},{enableHighAccuracy:true,timeout:9000,maximumAge:60000});}catch(e){loc.state='denied';then&&then();}
+}
+function lastStamp(){const id=ST.stampOrder[ST.stampOrder.length-1];if(!id)return null;for(const d of ST.plan)for(const s of d)if(s.id===id)return item(s);return null;}
+function origin(){
+  if(loc.state==='on'&&!loc.far)return {lat:loc.pos.lat,lng:loc.pos.lng,src:'gps',short:'you',name:'you'};
+  const ls=lastStamp(); if(ls)return {lat:ls.lat,lng:ls.lng,src:'stamp',short:label(ls),name:label(ls)};
+  return {lat:H.lat,lng:H.lng,src:'hotel',short:'the hotel',name:'the hotel'};
+}
+function originCap(o){
+  const ic='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
+  let why;
+  if(o.src==='gps')why=`Measured from <b>where you are</b> (your phone's location). Straight-line distance, so the walk is a bit further.`;
+  else{
+    const base=o.src==='stamp'?`Measured from <b>${esc(o.name)}</b>, your last 打卡,`:`Measured from <b>the hotel</b>,`;
+    const reason=loc.far?' because your phone says you\'re not in Chongqing yet.':loc.state==='denied'?' because location is off for this app.':loc.state==='none'?' because this phone can\'t share its location.':' because location isn\'t on.';
+    why=base+reason+(loc.state==='idle'||loc.state==='denied'?' <button data-gps>Use my location</button>':'');
   }
-  if(LEAD.length)s.push({type:'lines',coordinateSystem:'geo',silent:true,zlevel:2,lineStyle:{color:muted,width:1,opacity:.7},data:LEAD.map(c=>({coords:c}))});
-  if(route){const [a,b]=route,d=distInfo(a,b);
-    s.push({type:'lines',coordinateSystem:'geo',zlevel:5,silent:true,lineStyle:{color:acc,width:3.5},effect:{show:true,period:3,symbol:'circle',symbolSize:7,color:acc,trailLength:0},data:[{coords:[[a.lng,a.lat],[b.lng,b.lat]]}]});
-    s.push({type:'scatter',coordinateSystem:'geo',zlevel:6,silent:true,symbolSize:18,itemStyle:{color:panel,borderColor:acc,borderWidth:3.5},label:{show:true,position:'top',fontWeight:'bold',color:ink,textBorderColor:panel,textBorderWidth:3,formatter:'{b}'},data:[{name:'A',value:[a.lng,a.lat]},{name:'B',value:[b.lng,b.lat]}]});
-    s.push({type:'scatter',coordinateSystem:'geo',zlevel:6,silent:true,symbolSize:0,label:{show:true,formatter:'{b}',backgroundColor:acc,color:'#fff',padding:[4,9],borderRadius:999,fontWeight:'bold',fontSize:13},data:[{name:d.km.toFixed(1)+' km',value:[(a.lng+b.lng)/2,(a.lat+b.lat)/2]}]});}
-  s.push({type:'effectScatter',coordinateSystem:'geo',zlevel:4,symbol:'pin',symbolSize:32,rippleEffect:{scale:3,brushType:'stroke'},itemStyle:{color:acc},
-    label:{show:true,formatter:'Hotel',position:'top',fontWeight:'bold',color:ink,textBorderColor:panel,textBorderWidth:3},data:[{name:'hotel',value:[H.lng,H.lat],hotel:true}]});
-  return{backgroundColor:'transparent',animationDurationUpdate:350,tooltip:{show:false},
-    geo:{map:'cq',roam:true,aspectScale:.87,center:[H.lng,H.lat],zoom:40,scaleLimit:{min:1,max:400},itemStyle:{areaColor:css('--land'),borderColor:css('--line'),borderWidth:1},
-      emphasis:{disabled:true},select:{disabled:true},regions:['渝中区','江北区','南岸区','沙坪坝区','九龙坡区','渝北区','大渡口区'].map(n=>({name:n,itemStyle:{areaColor:css('--core')}})),
-      label:{show:true,color:muted,fontSize:11,opacity:.75}},series:s};
+  return `<p class="cap">${ic}<span>${why}</span></p>`;
 }
-function drawMap(keep=true,fromLayout=false){const o=option();if(keep&&chart.getOption()){const g=chart.getOption().geo[0];o.geo.center=g.center;o.geo.zoom=g.zoom;}chart.setOption(o,{replaceMerge:['series']});if(!fromLayout)sched(60);}
-/* ---- label placement: every pin stays at its true spot; each label tries 8 spots
-   around its pin, then farther out with a thin leader line, and is only left off
-   when there is truly no room (zoom in to see it). ---- */
-let LAB={},LEAD=[];
-const onMap=it=>!mapCat||mapCat===it.cat||(mapCat==='saved'&&want.has(key(it)));
-function shortName(n){let s=String(n).replace(/[（(][^）)]*[）)]/g,'').trim();if(/[\u4e00-\u9fff]/.test(s))s=s.replace(/\s+[A-Za-z][\w .'&!-]*$/,'').trim();return s.length>12?s.slice(0,11)+'…':s||String(n);}
-const mctx=document.createElement('canvas').getContext('2d');
-function sched(ms=150){clearTimeout(sched.t);sched.t=setTimeout(relayout,ms);}
-function relayout(){
-  if(!chart||!P)return;
-  mctx.font='11px -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif';
-  const W=chart.getWidth(),fr=free(),top=fr.top,bot=fr.bottom,px=ll=>chart.convertToPixel({geoIndex:0},ll);
-  const pts=mapped().filter(it=>onMap(it)&&it.cat!=='Transport').map(it=>{const p=px([it.lng,it.lat]);return{it,x:p[0],y:p[1]};}).filter(o=>o.x>-10&&o.x<W+10&&o.y>top-10&&o.y<bot+10);
-  const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-  const obst=pts.map(o=>({x:o.x-7,y:o.y-7,w:14,h:14}));
-  const hp=px([HOTEL.lng,HOTEL.lat]);obst.push({x:hp[0]-14,y:hp[1]-38,w:28,h:42},{x:hp[0]-24,y:hp[1]-58,w:48,h:18});
-  const sideBtns={x:W-64,y:bot-110,w:64,h:120};obst.push(sideBtns);
-  const prio=o=>(cardIt&&key(cardIt)===key(o.it)?1e6:0)+(want.has(key(o.it))?1e4:0)+(o.it.rating||0)*100-(o.it.km||0);
-  pts.sort((a,b)=>prio(b)-prio(a));
-  const near=[[10,0,'left','middle'],[-10,0,'right','middle'],[0,-10,'center','bottom'],[0,10,'center','top'],[8,-8,'left','bottom'],[8,8,'left','top'],[-8,-8,'right','bottom'],[-8,8,'right','top']];
-  const far=[];for(const R of [24,38,54])for(const a of [0,180,-45,45,-135,135,-90,90]){const t=a*Math.PI/180,dx=Math.round(R*Math.cos(t)),dy=Math.round(R*Math.sin(t));
-    far.push([dx,dy,Math.abs(dx)<4?'center':dx>0?'left':'right',Math.abs(dy)<4?'middle':dy>0?'top':'bottom',1]);}
-  const placed=[],lead=[];LAB={};
-  for(const o of pts){
-    const t=shortName(o.it.name),w=mctx.measureText(t).width+6,h=15;
-    for(const [dx,dy,al,va,isFar] of near.concat(far)){
-      const x=o.x+dx,y=o.y+dy,r={x:al==='left'?x:al==='right'?x-w:x-w/2,y:va==='top'?y:va==='bottom'?y-h:y-h/2,w,h};
-      if(r.x<4||r.x+r.w>W-4||r.y<top||r.y+r.h>bot)continue;
-      if(placed.some(q=>ov(q,r))||obst.some(q=>ov(q,r)))continue;
-      placed.push(r);LAB[key(o.it)]={t,dx,dy,al,va};
-      if(isFar){const a=chart.convertFromPixel({geoIndex:0},[o.x+dx*.25,o.y+dy*.25]),b=chart.convertFromPixel({geoIndex:0},[o.x+dx*.85,o.y+dy*.85]);lead.push([a,b]);}
-      break;
-    }
-  }
-  LEAD=lead;drawMap(true,true);
-}
-function free(){const top=$('mtop').getBoundingClientRect().bottom+8,tb=innerHeight-$('pcard').getBoundingClientRect().top;
-  const bottom=innerHeight-(document.body.classList.contains('carded')?Math.max(tb,200):128);return{top,bottom,left:10,right:innerWidth-10};}
-function centerAt(lng,lat,zoom){chart.setOption({geo:{center:[lng,lat],zoom}});sched(450);requestAnimationFrame(()=>{const f=free(),cx=(f.left+f.right)/2,cy=(f.top+f.bottom)/2,W=chart.getWidth(),H=chart.getHeight();
-  const p=chart.convertToPixel({geoIndex:0},[lng,lat]),c=chart.convertFromPixel({geoIndex:0},[p[0]+(W/2-cx),p[1]+(H/2-cy)]);if(c&&isFinite(c[0]))chart.setOption({geo:{center:c}});});}
-function fit(pts,max=120){if(!pts.length)return;const g=chart.getOption().geo[0],px=pts.map(p=>chart.convertToPixel({geoIndex:0},[p.lng,p.lat]));
-  const xs=px.map(p=>p[0]),ys=px.map(p=>p[1]),dx=Math.max(...xs)-Math.min(...xs)||1,dy=Math.max(...ys)-Math.min(...ys)||1,f=free();
-  const z=Math.max(1.2,Math.min(max,g.zoom*Math.min((f.right-f.left-80)/dx,(f.bottom-f.top-80)/dy))),lo=pts.map(p=>p.lng),la=pts.map(p=>p.lat);
-  centerAt((Math.min(...lo)+Math.max(...lo))/2,(Math.min(...la)+Math.max(...la))/2,z);}
-const GO={hotel:()=>centerAt(HOTEL.lng,HOTEL.lat,40),gyq:()=>centerAt(106.538,29.579,75),zw:()=>centerAt(106.536,29.588,95),nb:()=>centerAt(106.592,29.558,60),
-  air:()=>fit([HOTEL,{lng:106.64167,lat:29.71917}],60),all:()=>centerAt(106.3,29.6,1.5)};
+function wireGPS(root,after){root.querySelectorAll('[data-gps]').forEach(b=>b.onclick=()=>{b.textContent='Asking…';askGPS(()=>{toast(loc.state==='on'?(loc.far?'Not in Chongqing yet: using your last 打卡':'Using your location'):'Location is off');after();});});}
 
-function mapChips(){
-  const box=$('mchips'),n=c=>P.items.filter(i=>i.cat===c&&i.lat!=null).length;
-  let h=`<button class="chip" data-c="" aria-pressed="${!mapCat}">All <span class="n">${mapped().length}</span></button>`;
-  if(want.size) h+=`<button class="chip" data-c="saved" aria-pressed="${mapCat==='saved'}"><span style="color:var(--accent)">♥</span> Want to go <span class="n">${want.size}</span></button>`;
-  for(const [c,[col,lab]] of Object.entries(CATS)) if(n(c)) h+=`<button class="chip" data-c="${esc(c)}" aria-pressed="${mapCat===c}"><span class="dot" style="background:${col}"></span>${esc(lab)} <span class="n">${n(c)}</span></button>`;
-  box.innerHTML=h;
-  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c||null;mapCat=mapCat===c?null:c;closeCard();mapChips();drawMap();
-    const v=mapped().filter(it=>!mapCat||it.cat===mapCat||(mapCat==='saved'&&want.has(key(it))));if(mapCat&&v.length)setTimeout(()=>fit(v.concat([HOTEL])),50);else GO.hotel();
-    const on=box.querySelector('[aria-pressed=true]');on&&on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});});
+/* ---------- weather: live forecast when it's in range, otherwise typical late-Feb ---------- */
+const WXI={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ cloud:'<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z"/>',
+ rain:'<path d="M7 15h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 8a3.5 3.5 0 0 0 1 7zM8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>',
+ moon:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>'};
+const wxSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${WXI[k]}</svg>`;
+const TYPICAL={'Early morning':{t:8,k:'cloud'},'Morning':{t:10,k:'cloud'},'Afternoon':{t:13,k:'cloud'},'Evening':{t:11,k:'cloud'},'Night':{t:9,k:'moon'}};
+async function loadWeather(){
+  try{
+    const ctl=new AbortController();setTimeout(()=>ctl.abort(),5000);
+    const u='https://api.open-meteo.com/v1/forecast?latitude=29.56&longitude=106.58&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Asia%2FShanghai&start_date=2027-02-24&end_date=2027-02-28';
+    const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw 0;const j=await r.json();
+    const out={};j.hourly.time.forEach((t,i)=>{const d=+t.slice(8,10)-23,h=+t.slice(11,13);const pod=PODS.find(p=>h>=PODHRS[p][0]&&h<PODHRS[p][1]);if(!pod||d<1||d>5)return;
+      (out[d]??={})[pod]??=[];out[d][pod].push([j.hourly.temperature_2m[i],j.hourly.precipitation_probability[i]||0,j.hourly.weather_code[i]]);});
+    WX={live:true,days:out};
+  }catch(e){WX={live:false};}
 }
-function showCard(it){
-  cardIt=it;const [col,lab]=cat(it),fav=want.has(key(it));
-  $('pcard').innerHTML=`<button class="x" id="cx" aria-label="Close">✕</button><div class="cat"><span class="dot" style="background:${col}"></span>${esc(lab)}${it.rating?' · '+esc(ratingTxt(it)):''}</div>
-    <h3>${esc(it.name)}</h3><div class="meta">${it.km!=null?esc(it.km+' km from hotel · '+it.how):''}</div>
-    <div class="row3"><button class="btn soft" id="cDet">Details</button><a class="btn pri" href="${amapNav(it,'car')}" target="_blank" rel="noopener">Directions</a>
-    ${it.cat==='hotel'?'<span></span>':`<button class="btn heart" id="cFav" aria-pressed="${fav}" aria-label="Want to go">${fav?'♥':'♡'}</button>`}</div>`;
-  $('pcard').classList.add('on');document.body.classList.add('carded');
-  $('cx').onclick=closeCard;$('cDet').onclick=()=>openDetail(it);
-  const f=$('cFav');if(f)f.onclick=()=>{toggle(want,it);showCard(it);};
-  drawMap();
+function wxFor(d,pod){
+  if(WX&&WX.live&&WX.days[d]&&WX.days[d][pod]){const a=WX.days[d][pod],t=Math.round(a.reduce((s,x)=>s+x[0],0)/a.length),rain=Math.max(...a.map(x=>x[1])),code=Math.max(...a.map(x=>x[2]));
+    return {t,k:rain>=50||code>=51?'rain':code>=2?'cloud':pod==='Night'?'moon':'sun',rain};}
+  return {...TYPICAL[pod],typical:true};
 }
-function closeCard(){cardIt=null;$('pcard').classList.remove('on');document.body.classList.remove('carded');drawMap();}
+const wxChip=(d,pod)=>{const w=wxFor(d,pod);return `<span class="wx">${wxSvg(w.k)}${w.t}°${w.rain>=30?` · ${w.rain}% rain`:''}</span>`;};
+const wxNote=()=>WX&&WX.live?'Weather: forecast from Open-Meteo.':'Weather: typical for late Feb (about 8–13 °C, often cloudy). The live forecast appears about two weeks before the trip.';
 
-/* ---------- list ---------- */
-function listChips(){
-  const box=$('lchips');let h=`<button class="chip" data-c="" aria-pressed="${!listCat}">All <span class="n">${P.items.length}</span></button>`;
-  for(const [c,[col,lab]] of Object.entries(CATS)){const n=P.items.filter(i=>i.cat===c).length;if(n)h+=`<button class="chip" data-c="${esc(c)}" aria-pressed="${listCat===c}"><span class="dot" style="background:${col}"></span>${esc(lab)} <span class="n">${n}</span></button>`;}
-  box.innerHTML=h;box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c||null;listCat=listCat===c?null:c;listChips();renderList();$('lbody').scrollTop=0;});
+/* ---------- TODAY ---------- */
+const stationX=(i,n)=>n<2?50:10+i*(100-20)/(n-1);
+const todayStops=()=>ST.plan[todayDay-1];
+const nextIdx=()=>todayStops().findIndex(s=>!isStamped(s.id));
+function renderToday(){
+  setLine(todayDay);
+  const d=DAYS[todayDay-1],st=todayStops(),n=st.length,ni=nextIdx(),cur=ni<0?null:st[ni],it=cur&&item(cur),o=origin();
+  const doneCount=st.filter(s=>isStamped(s.id)).length,pos=ni<0?n-1:ni;
+  const nowPod=cur?cur.pod:'Evening',w=wxFor(todayDay,nowPod);
+  $('vToday').innerHTML=`
+  <header class="board">
+    <img class="trio" src="trio.png" alt="Jason, Stephanie and her mum with the trip suitcase">
+    <div class="b-top"><span class="lb">${todayDay}</span><span>Day ${todayDay} · ${d.d}</span></div>${daysToGo()>0?`<div class="b-wx" style="margin-top:6px;background:var(--pink);color:var(--ink)">Trip starts in ${daysToGo()} day${daysToGo()===1?'':'s'} · preview of Day 1</div><br>`:''}
+    <h1 class="b-zh">${d.zh}</h1><div class="b-en">${d.en} · ${n} stations</div>
+    <div class="b-wx">${wxSvg(w.k)}${PODZH[nowPod]} ${nowPod} · ${w.t}°${w.typical?' typical':''}</div>
+    <div class="strip" id="strip"><i class="rail"></i>
+      ${st.map((s,i)=>`<i class="stn ${isStamped(s.id)?'done':''} ${i===ni?'cur':''}" style="left:${stationX(i,n)}%"></i>`).join('')}
+      <span class="train" id="train" style="left:${stationX(pos,n)}%">${TRAIN}</span></div>
+  </header>
+  <div class="flapbar" aria-live="polite"><div class="fl-l"><b>下一站</b>Next station</div><div class="flaps" id="flaps">${(cur?flapTxt(it):'今日完成').split('').map(c=>`<span class="flap">${esc(c)}</span>`).join('')}</div></div>
+  ${cur?`<div class="ticket-wrap" id="tw">
+    <button class="stampbtn" id="stampBtn" aria-label="打卡: mark ${esc(label(it))} as been there">打卡<br>✓</button>
+    <div class="stampmark" id="stampMark">打卡<br>${todayDay}·${ni+1}</div>
+    ${ticketHTML(cur,ni,it,o)}
+  </div>`:`<div class="daydone">今日全部打卡 ✓<br><span class="meta">Every station on today's line is stamped.</span></div>`}
+  <div class="sec"><div class="sec-h"><h2>Today's line</h2><span class="meta" id="doneMeta">${doneCount} of ${n} stamped</span></div>
+    <div class="lu" id="lu">${luHTML()}</div>
+    <div class="sec-h"><h2>Food near ${o.src==='gps'?'you':esc(o.short)}</h2><span class="meta">closest 3</span></div>
+    ${originCap(o)}
+    <div class="near">${nearHTML(o)}</div>
+    <p class="meta" style="margin:14px 0 18px">Tap 打卡 when you've been to a station and the train rides on. Tap a station in the list to undo a stamp.</p></div>`;
+  if(cur)$('stampBtn').onclick=stampNext;
+  wireOpen($('vToday'));wireGPS($('vToday'),renderToday);wireLu();
 }
-function itemHTML(it,i){
-  const [col,lab]=cat(it),fav=want.has(key(it)),bn=been.has(key(it));
-  const km=it.lat!=null?`<b>${it.km} km</b>${esc(String(it.how||'').replace(' / metro','').replace('Metro/taxi','Metro'))}`:'<b>—</b>dish';
-  return `<div class="item" data-i="${i}" role="button" tabindex="0"><span class="dot ${it.approx?'hollow':''}" style="background:${col};border-color:${col}"></span>
-    <div><div class="nm">${bn?'<span style="color:var(--good)">✓ </span>':''}${esc(it.name)}</div><div class="sm">${esc(lab)}${it.rating?' · ★'+it.rating.toFixed(1):''}${it.area?' · '+esc(it.area):''}</div></div>
-    <div class="km">${km}</div><button class="hbtn" data-h="${i}" aria-pressed="${fav}" aria-label="Want to go: ${esc(it.name)}">${HEART}</button></div>`;
+function wireLu(){$('lu').querySelectorAll('[data-sid]').forEach(b=>b.onclick=()=>openActions(todayDay,b.dataset.sid,renderToday));}
+function ticketHTML(s,i,it,o){const k=hav(o,it);return `<div class="ticket in" id="ticket" style="--c:${(CAT[it.cat]||CAT.Sightseeing)[2]}">
+  <div class="t-stub"><small>Next up</small><b>${i+1}</b><span>${PODZH[s.pod]}<br>${s.pod}</span></div>
+  <div class="t-main"><div class="t-cat"><i></i>${CAT[it.cat][0]} · ${CAT[it.cat][1]}</div><div class="t-zh">${esc(label(it))}</div>
+  <div class="meta">${hop(k)} · ${fmtK(k)} from ${o.src==='gps'?'you':esc(o.short)}${it.rating?` · ★ ${it.rating.toFixed(1)}`:''}</div>
+  <div class="t-acts"><a class="btn pri" href="${amapNav(it,k<=1.2?'walk':'car')}" target="_blank" rel="noopener">Directions</a><button class="btn out" data-open="${it.row}">Details</button></div></div></div>`;}
+function luHTML(){const st=todayStops(),ni=nextIdx();let h='',last='';
+  st.forEach((s,i)=>{if(s.pod!==last){h+=`<div class="pod"><span>${PODZH[s.pod]} ${s.pod}</span>${wxChip(todayDay,s.pod)}</div>`;last=s.pod;}
+    const dn=isStamped(s.id);h+=`<button class="r ${dn?'done':''} ${i===ni?'cur':''}" id="lu-${s.id}" data-sid="${s.id}"><i class="n">${i+1}</i><span>${esc(label(item(s)))}</span>${dn?'<em class="mini-stamp">打卡</em>':'<em></em>'}</button>`;});
+  return h;}
+function nearHTML(o){const inPlan=new Set(ST.plan.flat().map(s=>s.r));
+  return P.items.filter(i=>i.lat!=null&&!inPlan.has(i.row)&&FOOD.includes(i.cat)).map(i=>({i,k:hav(o,i)})).sort((a,b)=>a.k-b.k).slice(0,3)
+  .map(({i,k})=>`<button class="nc" data-open="${i.row}" style="--c:${CAT[i.cat][2]}"><i class="dot"></i><b>${esc(zh(i.name).slice(0,7))}</b><span>${fmtK(k)}</span></button>`).join('');}
+function stampNext(){
+  const st=todayStops(),i=nextIdx();if(i<0)return;const s=st[i];
+  const btn=$('stampBtn');btn.disabled=true;
+  const mark=$('stampMark');mark.classList.remove('go');void mark.offsetWidth;mark.classList.add('go');
+  if(navigator.vibrate)try{navigator.vibrate(20)}catch(e){}
+  setTimeout(()=>{$('ticket').classList.add('tear');mark.style.transition='opacity .4s';mark.style.opacity='0';},650);
+  setTimeout(()=>{
+    setStamp(s.id,true);
+    const ni=nextIdx(),n=st.length;
+    $('strip').querySelectorAll('.stn').forEach((e,k)=>{e.classList.toggle('done',isStamped(st[k].id));e.classList.toggle('cur',k===ni);});
+    $('train').style.left=stationX(ni<0?n-1:ni,n)+'%';
+    $('lu').innerHTML=luHTML();const li=$('lu-'+s.id);li&&li.classList.add('pop');wireLu();
+    $('doneMeta').textContent=`${st.filter(x=>isStamped(x.id)).length} of ${n} stamped`;
+    if(ni<0){flipTo('今日完成');setTimeout(renderToday,900);toast('Every station stamped today!');return;}
+    const nx=st[ni],it=item(nx);flipTo(flapTxt(it));
+    setTimeout(()=>{const tw=$('tw');$('ticket').remove();tw.insertAdjacentHTML('beforeend',ticketHTML(nx,ni,it,origin()));
+      mark.classList.remove('go');mark.style.opacity='';mark.style.transition='';mark.innerHTML=`打卡<br>${todayDay}·${ni+1}`;
+      btn.disabled=false;btn.setAttribute('aria-label',`打卡: mark ${label(it)} as been there`);wireOpen(tw);},700);
+  },1150);
 }
-function bindItems(root,arr){
-  root.querySelectorAll('.item').forEach(r=>{const it=arr[+r.dataset.i];r.onclick=e=>{if(e.target.closest('.hbtn'))return;openDetail(it);};r.onkeydown=e=>{if(e.key==='Enter')openDetail(it);};});
-  root.querySelectorAll('.hbtn').forEach(b=>b.onclick=()=>{const it=arr[+b.dataset.h];toggle(want,it);b.setAttribute('aria-pressed',want.has(key(it)));});
-}
-function renderList(){
-  let arr=P.items.filter(it=>(!listCat||it.cat===listCat)&&matches(it,lq));
-  if(sortBy==='near')arr.sort((a,b)=>(a.km??999)-(b.km??999));else if(sortBy==='top')arr.sort((a,b)=>(b.rating||0)-(a.rating||0)||(a.km??999)-(b.km??999));else arr.sort((a,b)=>a.name.localeCompare(b.name,'zh'));
-  const el=$('list');
-  if(!arr.length){el.innerHTML=`<div class="empty"><b>Nothing found</b>Try another word, or tap “All”.</div>`;return;}
-  el.innerHTML=`<div class="gh" style="padding-left:28px">${arr.length} place${arr.length>1?'s':''}${sortBy==='near'?' · nearest to the hotel first':sortBy==='top'?' · highest rated first':''}</div><div class="group">${arr.map(itemHTML).join('')}</div>
-    <p class="foot">Distances are straight lines from SENSE SCENE HOTEL. Hollow dots are area-only pins. Find ownself items are dishes to look for at night markets and snack streets.</p>`;
-  bindItems(el,arr);
-}
+function flipTo(text){const box=$('flaps'),chars=text.split(''),cur=[...box.children];
+  while(cur.length<chars.length){const s=document.createElement('span');s.className='flap';box.appendChild(s);cur.push(s);}
+  cur.forEach((f,i)=>setTimeout(()=>{f.classList.remove('flip');void f.offsetWidth;f.classList.add('flip');setTimeout(()=>{f.textContent=chars[i]||'';if(!chars[i])f.remove();},190);},i*70));}
 
-/* ---------- saved ---------- */
-function toggle(set,it){const k=key(it),had=set.has(k);had?set.delete(k):set.add(k);saveSets();
-  toast(set===want?(had?'Removed from Want to go':'Added to Want to go ♥'):(had?'Unmarked':'Marked as been there ✓'));
-  if(tab==='saved')renderSaved();if(tab==='list')renderList();mapChips();}
-function updBadge(){const b=$('badge');b.hidden=!want.size;b.textContent=want.size;}
-function renderSaved(){
-  $('ssw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===savedView));
-  const set=savedView==='want'?want:been,arr=P.items.filter(it=>set.has(key(it)));const el=$('sbody');
-  if(!arr.length){el.innerHTML=savedView==='want'?`<div class="empty"><b>No saved places yet</b>Tap the ♡ on any place in the List, or on a pin's card on the Map. They'll gather here so you and Stephanie can plan each day.</div>`
-    :`<div class="empty"><b>Nothing ticked yet</b>When you've eaten or visited somewhere, open it and tap “Been there”.</div>`;return;}
-  let h='';
-  if(savedView==='want'){const done=arr.filter(it=>been.has(key(it))).length;h+=`<div class="gh" style="padding-left:28px">${done} of ${arr.length} done</div><div class="prog"><i style="width:${arr.length?done/arr.length*100:0}%"></i></div>`;}
-  const groups={};arr.sort((a,b)=>(a.km??999)-(b.km??999)).forEach(it=>(groups[it.cat]??=[]).push(it));
-  const flat=[];for(const c of Object.keys(CATS))if(groups[c]){h+=`<div class="gh" style="padding-left:28px">${esc(CATS[c][1])} · ${groups[c].length}</div><div class="group">${groups[c].map(it=>{flat.push(it);return itemHTML(it,flat.length-1);}).join('')}</div>`;}
-  if(savedView==='want')h+=`<div style="padding:16px 12px 0"><button class="btn soft" style="width:100%" id="sOnMap">Show these on the map</button></div>`;
-  h+=`<p class="foot">Saved on this phone only. Stephanie's phone keeps its own list.</p>`;
-  el.innerHTML=h;bindItems(el,flat);
-  const m=$('sOnMap');if(m)m.onclick=()=>{mapCat='saved';switchTab('map');mapChips();drawMap();setTimeout(()=>fit(arr.filter(i=>i.lat!=null).concat([HOTEL])),80);};
+/* ---------- MAP ---------- */
+function mapOpt(){
+  return {backgroundColor:'#fff',animation:false,
+    geo:{map:'cq',roam:true,aspectScale:.87,center:[106.5826,29.5525],zoom:135,scaleLimit:{min:2,max:1500},itemStyle:{areaColor:'#fff',borderColor:'#c9cff0',borderWidth:1.4},
+      regions:['渝中区','江北区','南岸区'].map(n=>({name:n,itemStyle:{areaColor:'#fff3f7'}})),emphasis:{disabled:true},label:{show:true,color:'#8d94c4',fontSize:12,fontWeight:800,fontFamily:'Overpass'}},
+    series:[
+      {type:'lines',coordinateSystem:'geo',polyline:true,silent:true,lineStyle:{color:'#9fb0ff',width:12,cap:'round',join:'round',opacity:.7},data:P.rivers.map(r=>({coords:r.coords}))},
+      {id:'dots',type:'scatter',coordinateSystem:'geo',symbolSize:8,data:[]},
+      {id:'route',type:'lines',coordinateSystem:'geo',polyline:true,silent:true,lineStyle:{width:9,cap:'round',join:'round'},data:[]},
+      {id:'stations',type:'scatter',coordinateSystem:'geo',symbolSize:22,itemStyle:{color:'#fff',borderColor:'#16205e',borderWidth:4},label:{show:true,formatter:p=>p.data.n,color:'#16205e',fontWeight:900,fontSize:11,fontFamily:'Overpass'},data:[]},
+      {id:'stLabels',type:'scatter',coordinateSystem:'geo',symbolSize:0,label:{show:true,position:'right',distance:12,formatter:p=>p.data.t,color:'#16205e',fontWeight:900,fontSize:13,fontFamily:'Noto Sans SC',textBorderColor:'#fff',textBorderWidth:4},labelLayout:placeLabel,labelLine:{show:true,length2:4,lineStyle:{color:'#16205e',width:1}},data:[]},
+      {id:'you',type:'effectScatter',coordinateSystem:'geo',symbolSize:14,rippleEffect:{scale:3.4,brushType:'fill'},itemStyle:{color:'#ff6fa0',borderColor:'#fff',borderWidth:3},data:[]},
+      {id:'hotelPin',type:'scatter',coordinateSystem:'geo',symbol:'pin',symbolSize:30,z:1,itemStyle:{color:'#16205e'},label:{show:true,position:'top',formatter:'Hotel',color:'#16205e',fontWeight:900,fontFamily:'Overpass',textBorderColor:'#fff',textBorderWidth:3},data:[{value:[H.lng,H.lat]}]}
+    ]};
 }
+/* place each station name where it clears every other name and station dot; far moves get a thin leader line */
+let LBL=[];
+function placeLabel(p){
+  if(!chart||!p.labelRect||p.labelRect.width<1)return {};
+  if(p.dataIndex===0||!placeLabel.used){placeLabel.used=[];placeLabel.dots=LBL.map(c=>chart.convertToPixel({geoIndex:0},c));}
+  const W=chart.getWidth(),Hh=chart.getHeight(),w=p.labelRect.width,h=p.labelRect.height,px=p.rect.x+p.rect.width/2,py=p.rect.y+p.rect.height/2;
+  const top=130,bot=Hh-Math.min(330,Hh*.4)+20,R=14,c=[[px+R+2,py,'left',0],[px-R-2,py,'right',0]];
+  for(let k=1;k<=7;k++)for(const s of[-1,1])c.push([px+R+8,py+s*k*(h+4),'left',1],[px-R-8,py+s*k*(h+4),'right',1]);
+  const rectOf=([x,y,a])=>({x:a==='left'?x:x-w,y:y-h/2,w,h});
+  const hit=(a,b,pad)=>a.x<b.x+b.w+pad&&b.x<a.x+a.w+pad&&a.y<b.y+b.h+pad&&b.y<a.y+a.h+pad;
+  const fits=(r,t,b)=>r.x>=4&&r.x+r.w<=W-4&&r.y>=t&&r.y+r.h<=b;
+  const free=r=>!placeLabel.used.some(u=>hit(r,u,3))&&!placeLabel.dots.some(d=>hit(r,{x:d[0]-12,y:d[1]-12,w:24,h:24},1));
+  let pick=c.find(k=>{const r=rectOf(k);return fits(r,top,bot)&&free(r);})||c.find(k=>{const r=rectOf(k);return fits(r,0,Hh)&&free(r);})||c.find(k=>fits(rectOf(k),0,Hh))||c[0];
+  placeLabel.used.push(rectOf(pick));
+  const [x,y,align,lead]=pick;let pts=[[px,py],[px,py],[px,py]];
+  if(lead){const dx=x-px,dy=y-py,l=Math.hypot(dx,dy)||1,s=[px+dx/l*12,py+dy/l*12];pts=[s,[x,y],[x,y]];}
+  return {x,y,align,verticalAlign:'middle',labelLinePoints:pts};
+}
+function drawRoute(){
+  const o=origin();LBL=[];
+  if(!mapDay){
+    chart.setOption({series:[{id:'dots',symbolSize:9,data:P.items.filter(i=>i.lat!=null&&i.cat!=='Transport').map(i=>({value:[i.lng,i.lat],itemStyle:{color:CAT[i.cat][2],borderColor:'#fff',borderWidth:1}}))},
+      {id:'route',data:[]},{id:'stations',data:[]},{id:'stLabels',data:[]},{id:'you',data:[{value:[o.lng,o.lat]}]},{id:'hotelPin',data:[{value:[H.lng,H.lat]}]}]});
+    $('sheet').classList.add('up');return;}
+  const full=ST.plan[mapDay-1],stops=full.filter(s=>item(s).cat!=='Transport'),pts=stops.map(item),truth=pts.map(p=>[p.lng,p.lat]);
+  /* each dot shows its stop number in Plan (the airport isn't drawn, so its number is skipped, not reused); a place visited twice is one dot with both numbers */
+  const nums=stops.map(s=>String(full.indexOf(s)+1));
+  const key=p=>p[0].toFixed(5)+','+p[1].toFixed(5);
+  const firstAt=truth.map((p,i)=>truth.findIndex(q=>key(q)===key(p)));
+  const dotN=truth.map((p,i)=>truth.map((q,j)=>key(q)===key(p)?nums[j]:null).filter(Boolean).join(' & '));
+  const inDay=new Set(stops.map(s=>s.r));
+  chart.setOption({series:[{id:'dots',symbolSize:8,data:P.items.filter(i=>i.lat!=null&&i.cat!=='Transport'&&!inDay.has(i.row)).map(i=>({value:[i.lng,i.lat],itemStyle:{color:'#c3c8e6',borderColor:'#fff',borderWidth:1}}))},
+    {id:'route',lineStyle:{color:LINE[mapDay-1]},data:[]},{id:'stations',data:[]},{id:'stLabels',data:[]},{id:'you',data:[{value:[o.lng,o.lat]}]},{id:'hotelPin',data:full.some(x=>x.r===0)?[]:[{value:[H.lng,H.lat]}]}]});
+  if(!truth.length){$('sheet').classList.add('up');return;}
+  fitTo(truth);
+  let all=spread(truth);LBL=all;
+  const dot=i=>({value:all[i],n:dotN[i],symbolSize:dotN[i].length>2?[14+dotN[i].length*6.5,24]:24,symbol:dotN[i].length>2?'roundRect':'circle'});
+  const lab=i=>({value:all[i],t:firstAt[i]<i?'':label(pts[i]).slice(0,8)});
+  const segOf=a=>{const seg=[];for(let i=1;i<a.length;i++)for(let t=0;t<=1.0001;t+=.1)seg.push([a[i-1][0]+(a[i][0]-a[i-1][0])*t,a[i-1][1]+(a[i][1]-a[i-1][1])*t]);return seg;};
+  const seg=segOf(all);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let k=reduce?seg.length:1;const st=[],lb=[];const my=mapDay;
+  $('sheet').classList.remove('up');
+  const finish=()=>{chart.setOption({series:[{id:'route',data:[{coords:all.length>1?all:[all[0],all[0]]}]},{id:'stations',data:all.map((_,i)=>dot(i))},{id:'stLabels',data:all.map((_,i)=>lab(i))}]});};
+  const step=()=>{if(my!==mapDay||$('vMap').hidden)return;
+    const reached=seg.length?Math.min(all.length,Math.floor((k-1)/11)+1):all.length;
+    while(st.length<reached){const i=st.length;st.push(dot(i));lb.push(lab(i));}
+    chart.setOption({series:[{id:'route',data:[{coords:seg.length?seg.slice(0,Math.max(2,k)):[all[0],all[0]]}]},{id:'stations',data:st.slice()},{id:'stLabels',data:lb.slice()}]});
+    if(k<seg.length){k+=2;requestAnimationFrame(step);}else{finish();$('sheet').classList.add('up');
+      /* when you pinch or pan, re-space the dots for the new zoom */
+      chart.off('georoam');chart.on('georoam',()=>{clearTimeout(drawRoute.t);drawRoute.t=setTimeout(()=>{if(my!==mapDay)return;all=spread(truth);LBL=all;finish();},120);});}};
+  setTimeout(()=>requestAnimationFrame(step),200);
+}
+/* metro-map style: stops closer than a dot's width are nudged apart on screen (the line follows them),
+   so every number stays readable; at higher zoom they return to their true spots */
+function spread(truth){
+  const keys=truth.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)),uniq=[...new Set(keys)];
+  const P0=uniq.map(k=>chart.convertToPixel({geoIndex:0},truth[keys.indexOf(k)]));
+  const px=P0.map(p=>[p[0],p[1]]),MIN=30;
+  for(let it=0;it<60;it++){let moved=false;
+    for(let a=0;a<px.length;a++)for(let b=a+1;b<px.length;b++){
+      let dx=px[b][0]-px[a][0],dy=px[b][1]-px[a][1],d=Math.hypot(dx,dy);
+      if(d<MIN){if(d<.01){dx=1;dy=-.6;d=Math.hypot(dx,dy);}const push=(MIN-d)/2+.5;px[a][0]-=dx/d*push;px[a][1]-=dy/d*push;px[b][0]+=dx/d*push;px[b][1]+=dy/d*push;moved=true;}}
+    if(!moved)break;}
+  const geo=px.map(p=>chart.convertFromPixel({geoIndex:0},p));
+  return keys.map(k=>geo[uniq.indexOf(k)]);
+}
+/* zoom and pan so the whole day's line sits in the open part of the map */
+function fitTo(pts){
+  if(!pts.length)return;
+  const lngs=pts.map(p=>p[0]),lats=pts.map(p=>p[1]);
+  const bb=[[Math.min(...lngs),Math.min(...lats)],[Math.max(...lngs),Math.max(...lats)]],mid=[(bb[0][0]+bb[1][0])/2,(bb[0][1]+bb[1][1])/2];
+  const W=chart.getWidth(),Hh=chart.getHeight(),top=190,bottom=Math.min(330,Hh*.4),availW=W-90,availH=Hh-top-bottom-40;
+  chart.setOption({geo:{center:mid,zoom:135}});
+  const a=chart.convertToPixel({geoIndex:0},bb[0]),b=chart.convertToPixel({geoIndex:0},bb[1]);
+  const w=Math.max(30,Math.abs(b[0]-a[0])),h=Math.max(30,Math.abs(b[1]-a[1]));
+  const z=Math.max(25,Math.min(520,135*Math.min(availW/w,availH/h)));
+  chart.setOption({geo:{center:mid,zoom:z}});
+  const c=chart.convertToPixel({geoIndex:0},mid),want=[W/2,top+20+availH/2];
+  const nc=chart.convertFromPixel({geoIndex:0},[W/2+(c[0]-want[0]),Hh/2+(c[1]-want[1])]);
+  chart.setOption({geo:{center:nc}});
+}
+function renderMapUI(){
+  $('mDays').innerHTML=DAYS.map((d,i)=>`<button data-md="${i+1}" aria-pressed="${mapDay===i+1}" style="--lc:${LINE[i]};--li:${LINE_INK[i]}"><i>${i+1}</i>${d.d.slice(0,3)}</button>`).join('')+`<button class="all" data-md="0" aria-pressed="${mapDay===0}">All places</button>`;
+  $('mDays').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{mapDay=+b.dataset.md;renderMapUI();drawRoute();});
+  $('mKey').textContent=mapDay?`Numbers = stop order on Day ${mapDay}, same as in Plan${ST.plan[mapDay-1].some(x=>item(x).cat==='Transport')?' (the airport isn\'t drawn)':''}`:'';
+  const o=origin();
+  $('sheetH').textContent=o.src==='gps'?'Near you':`Near ${o.short}`;
+  $('sheetCap').innerHTML=originCap(o);wireGPS($('sheetCap'),renderMap);
+  $('rows').innerHTML=P.items.filter(i=>i.lat!=null&&i.cat!=='Transport').map(i=>({i,k:hav(o,i)})).filter(x=>x.k<=1&&x.k>0.01).sort((a,b)=>a.k-b.k).slice(0,3)
+    .map(({i,k})=>`<button class="row" data-open="${i.row}" style="--c:${CAT[i.cat][2]}"><span class="ri">${icon(i.cat)}</span><span><b>${esc(zh(i.name))}</b><span class="s">${CAT[i.cat][0]}${i.rating?' · ★ '+i.rating.toFixed(1):''}</span></span><em>${fmtK(k)}</em></button>`).join('')||'<p class="empty">Nothing within 1 km.</p>';
+  wireOpen($('rows'));
+}
+function renderMap(){
+  renderMapUI();
+  if(!chart){chart=echarts.init($('map'));addEventListener('resize',()=>chart&&chart.resize());}
+  chart.setOption(mapOpt(),true);chart.resize();drawRoute();
+}
+$('mSearch').onclick=()=>{show('vExplore');setTimeout(()=>{const q=$('xq');q&&q.focus();},300);};
 
-/* ---------- detail sheet ---------- */
-function openDetail(it){
-  openIt=it;const [col,lab]=cat(it),fav=want.has(key(it)),bn=been.has(key(it)),hasLoc=it.lat!=null;
-  const pills=[ratingTxt(it),it.km!=null&&it.cat!=='hotel'?it.km+' km from hotel':'',it.how&&it.cat!=='hotel'?it.how:'',priceTxt(it.price),it.approx?'Area only':''].filter(Boolean);
-  $('sbodyD').innerHTML=`<div class="d-cat"><span class="dot" style="background:${col}"></span>${esc(lab)}</div><h2 class="d-h">${esc(it.name)}</h2>
-    <div class="pills">${pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}</div>
-    ${it.what?`<p class="d-p">${esc(it.what)}</p>`:''}${it.area?`<p class="d-p"><span class="l">Where:</span> ${esc(it.area)}</p>`:''}${it.tips?`<p class="d-p"><span class="l">Tip:</span> ${esc(it.tips)}</p>`:''}
-    ${it.cat!=='hotel'?`<div class="grid2"><button class="btn heart" id="dFav" aria-pressed="${fav}">${fav?'♥ Want to go':'♡ Want to go'}</button><button class="btn tick" id="dBeen" aria-pressed="${bn}">${bn?'✓ Been there':'Been there?'}</button></div>`:''}
-    ${hasLoc?`<div class="d-sec">Getting there</div><div class="grid2">
-      <a class="btn pri wide" href="${amapNav(it,'car')}" target="_blank" rel="noopener">Directions in Amap 高德 (car / taxi)</a>
-      <a class="btn" href="${amapNav(it,'walk')}" target="_blank" rel="noopener">Walk</a><a class="btn" href="${amapNav(it,'bus')}" target="_blank" rel="noopener">Metro / bus</a>
-      <button class="btn soft wide" id="dDriver">Show the taxi driver</button>
-      <button class="btn soft" id="dMap">See on map</button><button class="btn soft" id="dCopy">Copy name</button></div>
-      <div class="d-sec">Measure</div><div class="grid2"><button class="btn" id="dA">From here (A)</button><button class="btn" id="dB">To here (B)</button></div>`:
-      `<p class="d-p" style="color:var(--muted)">This is a dish rather than a shop, so it has no pin. Look for it at night markets, snack streets and breakfast stalls.</p>`}`;
-  openSheet('sheet');
-  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
-  on('dFav',()=>{toggle(want,it);openDetail(it);});on('dBeen',()=>{toggle(been,it);openDetail(it);});
-  on('dDriver',()=>driver(it));on('dMap',()=>{closeSheets();switchTab('map');showCard(it);centerAt(it.lng,it.lat,Math.max(chart.getOption().geo[0].zoom,70));});
-  on('dCopy',async()=>{try{await navigator.clipboard.writeText(it.name+(it.area?'\n'+it.area:''));toast('Name copied');}catch(e){toast('Copy not allowed here');}});
-  on('dA',()=>{calc.a=it;closeSheets();switchTab('dist');});on('dB',()=>{if(!calc.a)calc.a=HOTEL;calc.b=it;closeSheets();switchTab('dist');});
+/* ---------- EXPLORE ---------- */
+const AREAS=[['Jiefangbei & Yuzhong',i=>/Jiefangbei|Linjiangmen|Hongyadong|Jiaochangkou|Shibati|鲁祖庙|八一|戴家巷|邹容路|PARK108|和平路|民生路|罗汉寺|Cableway/.test(i.area)||(/^Yuzhong/.test(i.area)&&i.lng>106.56)],
+ ['Eling & Liziba',i=>/李子坝|Eling/.test(i.area)||(/Yuzhong/.test(i.area)&&i.lng<=106.56)],
+ ["Nan'an riverside",i=>/Nan'an|南坪|弹子石|下浩里|Nanshan/.test(i.area)&&i.km<8],
+ ['Guanyinqiao',i=>/Guanyinqiao|鲤鱼池|北城天街|建新|电仪村|渝北四村|洋河新村|Beicang/.test(i.area)],
+ ['Jiangbei bars & 紫薇路',i=>/紫薇路|洋河北路|Jiangbeizui|春森路|塔坪|建兴路|黄龙路|Lumine/.test(i.area)||/^Jiangbei$/.test(i.area)],
+ ['Ciqikou & Shapingba',i=>/Ciqikou|Shapingba|三峡广场/.test(i.area)&&i.km<20],
+ ['Further out',i=>i.km>=8]];
+const areaOf=i=>{if(!i.area)return null;for(const [n,f] of AREAS)if(f(i))return n;return null;};
+const XS={q:'',cats:new Set(),area:null,f:new Set(),sort:'near',from:'auto'};
+function xOrigin(){
+  if(XS.from==='hotel')return {lat:H.lat,lng:H.lng,src:'hotel',short:'the hotel',name:'the hotel'};
+  if(XS.from==='next'){const s=todayStops()[nextIdx()];if(s){const it=item(s);return {lat:it.lat,lng:it.lng,src:'next',short:label(it),name:label(it)};}}
+  return origin();
+}
+function renderExplore(){
+  const o=xOrigin(),inPlan=new Set(ST.plan.flat().map(s=>s.r)),stampedR=new Set(ST.plan.flat().filter(s=>isStamped(s.id)).map(s=>s.r));
+  const base=P.items.filter(i=>i.lat!=null&&i.cat!=='Transport');
+  const counts={};base.forEach(i=>counts[i.cat]=(counts[i.cat]||0)+1);
+  const acounts={};base.forEach(i=>{const a=areaOf(i);if(a)acounts[a]=(acounts[a]||0)+1;});
+  const q=XS.q.trim().toLowerCase();
+  let res=base.filter(i=>(!XS.cats.size||XS.cats.has(i.cat))&&(!XS.area||areaOf(i)===XS.area)
+    &&(!q||(i.name+' '+(i.what||'')+' '+(i.area||'')+' '+CAT[i.cat][0]+' '+CAT[i.cat][1]).toLowerCase().includes(q))
+    &&(!XS.f.has('r45')||(i.rating||0)>=4.5)&&(!XS.f.has('cheap')||(i.price!=null&&i.price<=50))&&(!XS.f.has('mid')||(i.price!=null&&i.price>50&&i.price<=150))
+    &&(!XS.f.has('want')||ST.want.includes(i.row))&&(!XS.f.has('notdone')||!stampedR.has(i.row))&&(!XS.f.has('notplan')||!inPlan.has(i.row)))
+    .map(i=>({i,k:hav(o,i)}));
+  res.sort(XS.sort==='near'?(a,b)=>a.k-b.k:(a,b)=>(b.i.rating||0)-(a.i.rating||0)||a.k-b.k);
+  const meLbl=o.src==='gps'?'Me (GPS)':o.src==='stamp'&&XS.from==='auto'?`Me · last 打卡 ${o.short}`:XS.from==='auto'?'Me · the hotel':'Me (GPS or last 打卡)';
+  const sel=`<select id="xFrom" aria-label="Measure distances from"><option value="auto" ${XS.from==='auto'?'selected':''}>${esc(meLbl)}</option><option value="next" ${XS.from==='next'?'selected':''}>Today's next station</option><option value="hotel" ${XS.from==='hotel'?'selected':''}>The hotel</option></select>`;
+  const fchip=(k,t)=>`<button class="chip" data-f="${k}" aria-pressed="${XS.f.has(k)}">${t}</button>`;
+  $('vExplore').innerHTML=`
+   <div class="x-head"><h1>Explore</h1><p>探索 · your 147 wishlist places</p></div>
+   <label class="x-search"><svg class="ic" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16"/></svg><input id="xq" type="search" placeholder="Search a dish, place or area" value="${esc(XS.q)}" aria-label="Search places"></label>
+   <div class="x-from"><span>Distances from</span>${sel}</div>
+   <div class="sec">
+    <div style="margin-top:12px">${XS.from==='auto'?originCap(o):XS.from==='next'?`<p class="cap"><span>Measured from <b>${esc(o.name)}</b>, the next station on today's line.</span></p>`:'<p class="cap"><span>Measured from <b>the hotel</b>, like the km column in the spreadsheet.</span></p>'}</div>
+    <div class="sec-h"><h2>What are you craving?</h2>${XS.cats.size?'<button class="chip" id="xClr" style="min-height:32px">Clear</button>':''}</div>
+    <div class="crave">${CRAVE.map(c=>`<button class="cv ${XS.cats.size?'dim':''}" data-cat="${c}" aria-pressed="${XS.cats.has(c)}" style="--c:${CAT[c][2]}">${icon(c,'')}<b>${CAT[c][1]}</b><span>${CAT[c][0]} · ${counts[c]||0}</span></button>`).join('')}</div>
+    <div class="sec-h"><h2>By area</h2></div>
+    <div class="areas">${AREAS.map(([n])=>`<button class="chip" data-area="${esc(n)}" aria-pressed="${XS.area===n}">${esc(n)}<small>${acounts[n]||0}</small></button>`).join('')}</div>
+    <div class="sec-h"><h2>Filters</h2></div>
+    <div class="filters">${fchip('want',`♡ Want to go · ${ST.want.length}`)}${fchip('r45','★ 4.5+')}${fchip('cheap','¥ up to 50')}${fchip('mid','¥ 50–150')}${fchip('notdone','Not stamped yet')}${fchip('notplan','Not in the plan')}</div>
+    <div class="sec-h"><h2 id="xCount">${res.length} place${res.length===1?'':'s'}</h2><div class="seg" role="group" aria-label="Sort"><button data-sort="near" aria-pressed="${XS.sort==='near'}">Nearest</button><button data-sort="top" aria-pressed="${XS.sort==='top'}">Top rated</button></div></div>
+    <div class="res">${res.slice(0,40).map(({i,k})=>`<div class="row" style="--c:${CAT[i.cat][2]}"><span class="ri">${icon(i.cat)}</span>
+      <button data-open="${i.row}"><b>${esc(zh(i.name))}${ST.want.includes(i.row)?' <span aria-label="on your Want to go list" style="color:#c42a6c">♥</span>':''}</b><span class="s">${CAT[i.cat][0]}${i.rating?' · ★ '+i.rating.toFixed(1):''}${i.price?' · ¥'+i.price:''}${areaOf(i)?' · '+esc(areaOf(i)):''}</span></button>
+      <em>${fmtK(k)}</em><button class="addb ${inPlan.has(i.row)?'in':''}" data-add="${i.row}" aria-label="${inPlan.has(i.row)?'Already in the plan':'Add '+esc(zh(i.name))+' to a day'}">${inPlan.has(i.row)?'✓':'+'}</button></div>`).join('')||'<p class="empty">No places match. Try fewer filters.</p>'}
+      ${res.length>40?`<p class="empty">Showing the 40 ${XS.sort==='near'?'nearest':'top rated'}. Pick a craving or an area to narrow it down.</p>`:''}</div>
+    <div style="height:24px"></div></div>`;
+  const v=$('vExplore');
+  const qi=$('xq');qi.oninput=()=>{XS.q=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{const pos=qi.selectionStart;keepScroll(renderExplore);const nq=$('xq');nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}},250);};
+  $('xFrom').onchange=e=>{XS.from=e.target.value;keepScroll(renderExplore);};
+  v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const c=b.dataset.cat;XS.cats.has(c)?XS.cats.delete(c):XS.cats.add(c);keepScroll(renderExplore);});
+  $('xClr')&&($('xClr').onclick=()=>{XS.cats.clear();keepScroll(renderExplore);});
+  v.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{XS.area=XS.area===b.dataset.area?null:b.dataset.area;keepScroll(renderExplore);});
+  v.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f;XS.f.has(k)?XS.f.delete(k):XS.f.add(k);if(k==='cheap')XS.f.delete('mid');if(k==='mid')XS.f.delete('cheap');keepScroll(renderExplore);});
+  v.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{XS.sort=b.dataset.sort;keepScroll(renderExplore);});
+  v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(b.classList.contains('in')){toast('Already in the plan');return;}openAdd(+b.dataset.add,()=>keepScroll(renderExplore));});
+  wireOpen(v);wireGPS(v,renderExplore);
+}
+function keepScroll(fn){const v=document.querySelector('.view:not([hidden])'),y=v?v.scrollTop:0;fn();const v2=document.querySelector('.view:not([hidden])');if(v2)v2.scrollTop=y;}
+
+/* ---------- PLACE ---------- */
+let back='vToday';
+function openPlace(row){
+  const it=row?BY[row]:{row:0,name:'SENSE SCENE HOTEL 三十城隐酒店',cat:'hotel',km:0,area:'民生路329号 渝海大厦3楼, 解放碑, 渝中区',what:'Your base for the trip.',lat:H.lat,lng:H.lng};
+  const c=(CAT[it.cat]||CAT.Sightseeing)[2],o=origin(),ap=hav(o,it),inPlan=ST.plan.some(d=>d.some(s=>s.r===it.row));
+  const fromTxt=o.src==='gps'?'you':esc(o.short);
+  $('vPlace').innerHTML=`<header class="p-head" style="background:${c}">
+    <button class="p-back" id="pBack" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    ${icon(it.cat,'p-big')}<span class="p-badge">${CAT[it.cat][0]} · ${CAT[it.cat][1]}</span></header>
+  <div class="p-body"><h1 class="p-zh">${esc(label(it))}</h1><div class="p-en">${esc(it.area||'')}</div>
+    <div class="facts"><div><b>${it.rating?'★ '+it.rating.toFixed(1):'—'}</b><span>${it.rating?'rating':'no rating yet'}</span></div>
+      <div><b>${it.km!=null?it.km+' km':'—'}</b><span>from hotel</span></div><div><b>${fmtK(ap)}</b><span>from ${fromTxt}</span></div></div>
+    <p class="meta" style="margin:0">Straight-line distances. "From ${fromTxt}" uses ${o.src==='gps'?'your phone\'s location':o.src==='stamp'?'your last 打卡, because location is off or you\'re not in Chongqing':'the hotel, because location is off and nothing is stamped yet'}.</p>
+    <div class="acts"><a class="btn pri" href="${amapNav(it,ap<=1.2?'walk':'car')}" target="_blank" rel="noopener">Directions 高德</a><button class="btn out" id="pDriver">Show the driver</button></div>
+    <p class="meta" style="margin:8px 0 0">Or in Amap: <a href="${amapNav(it,'walk')}" target="_blank" rel="noopener">walk</a> · <a href="${amapNav(it,'car')}" target="_blank" rel="noopener">taxi</a> · <a href="${amapNav(it,'bus')}" target="_blank" rel="noopener">metro / bus</a></p>
+    <div class="acts3"><button class="btn out" id="pAdd">${inPlan?'✓ In plan':'+ Add to day'}</button><button class="btn out" id="pWant" aria-pressed="${ST.want.includes(it.row)}">${ST.want.includes(it.row)?'♥ Saved':'♡ Want to go'}</button><button class="btn out" id="pMap">On map</button></div>
+    ${it.what?`<div class="tip"><h2>What it is</h2><p>${esc(it.what)}</p></div>`:''}${it.tips?`<div class="tip"><h2>Tip</h2><p>${esc(it.tips)}</p></div>`:''}${it.how?`<div class="tip"><h2>Getting there</h2><p>${esc(it.how)}</p></div>`:''}</div>`;
+  show('vPlace',true);
+  $('pBack').onclick=()=>show(back);
+  $('pDriver').onclick=()=>driver(it);
+  $('pWant').onclick=e=>{if(!it.row)return;const on=ST.want.includes(it.row);ST.want=on?ST.want.filter(x=>x!==it.row):[...ST.want,it.row];save();e.currentTarget.textContent=on?'♡ Want to go':'♥ Saved';e.currentTarget.setAttribute('aria-pressed',!on);toast(on?'Removed from Want to go':'Saved to Want to go');};
+  $('pAdd').onclick=()=>{if(inPlan)toast('Already in the plan');else if(it.row)openAdd(it.row,()=>openPlace(row));};
+  $('pMap').onclick=()=>{mapDay=0;back='vMap';show('vMap');};
 }
 function driver(it){
-  const zh=s=>/[一-鿿]/.test(s||'');
-  const main=zh(it.name)?it.name.replace(/\s*[A-Za-z][A-Za-z0-9 .'()&!-]*$/,'').trim()||it.name:it.name;
-  $('driver').innerHTML=`<div class="ask">师傅，请带我们去这里 🙏</div><div class="big">${esc(main)}</div>${it.area?`<div class="addr">${esc(it.area)}</div>`:''}
-    <div class="en">“Driver, please take us here.” Turn the screen to the driver.</div><button class="btn" id="drvX">Close</button>`;
-  $('driver').hidden=false;$('drvX').onclick=()=>{$('driver').hidden=true;};
+  const main=/[\u4e00-\u9fff]/.test(it.name)?it.name.replace(/\s*[A-Za-z][A-Za-z0-9 .'()&!-]*$/,'').trim()||it.name:it.name;
+  const el=$('driver');el.innerHTML=`<div class="ask">师傅，请带我们去这里 🙏</div><div class="big">${esc(main)}</div>${it.area?`<div class="addr">${esc(it.area)}</div>`:''}
+    <div class="en">"Driver, please take us here." Turn the screen to the driver.</div><button class="btn pri" id="drvX">Close</button>`;
+  el.hidden=false;$('drvX').focus();$('drvX').onclick=()=>{el.hidden=true;};
 }
-function openSheet(id){$('scrim').classList.add('on');$(id).classList.add('on');}
-function closeSheets(){$('scrim').classList.remove('on');$('sheet').classList.remove('on');$('picker').classList.remove('on');}
-(function swipe(){for(const id of ['sheet','picker']){const s=$(id),g=s.querySelector('.sgrab');let y0=null;
-  g.addEventListener('pointerdown',e=>{y0=e.clientY;s.style.transition='none';g.setPointerCapture(e.pointerId);});
-  g.addEventListener('pointermove',e=>{if(y0==null)return;const dy=Math.max(0,e.clientY-y0);s.style.transform=`translateY(${dy}px)`;});
-  const end=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;s.style.transition='';s.style.transform='';if(dy>90)closeSheets();};
-  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);}})();
+function wireOpen(root){root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPlace(+b.dataset.open));}
 
-/* ---------- distance ---------- */
-function renderDist(){
-  const a=calc.a,b=calc.b;
-  const field=(w,p)=>`<button class="item" style="grid-template-columns:30px minmax(0,1fr) auto;min-height:58px" id="f${w}"><span style="width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px">${w}</span>
-    <div><div class="nm" style="${p?'':'color:var(--muted);font-weight:500'}">${p?esc(p.name):w==='A'?'Starting point…':'Where to?'}</div>${p&&p.cat!=='hotel'?`<div class="sm">${esc(CATS[p.cat][1])}</div>`:''}</div><span style="color:var(--muted)">›</span></button>`;
-  let h=`<div class="group">${field('A',a)}${field('B',b)}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 12px 0"><button class="btn soft" id="dSwap">⇅ Swap</button><button class="btn soft" id="dHotel">From hotel</button><button class="btn soft" id="dClr">Clear</button></div>`;
-  if(a&&b){const d=distInfo(a,b);
-    h+=`<div class="group" style="padding:16px"><div style="font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums">${d.km.toFixed(1)} <span style="font-size:20px">km</span></div>
-      <div style="color:var(--muted);font-size:14px;margin-top:4px">straight line from A to B</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">
-        ${[['By road','≈ '+d.road.toFixed(1)+' km'],['Walk',d.km<=3?'≈ '+fmtMin(d.walk):'Too far'],['Taxi',d.km>=.8?'≈ '+fmtMin(d.taxi):'Not needed']].map(([k,v])=>`<div style="background:var(--sunk);border-radius:12px;padding:10px"><div style="font-size:12px;color:var(--muted)">${k}</div><div style="font-weight:700;font-size:15px;white-space:nowrap">${v}</div></div>`).join('')}</div>
-      <p style="margin:12px 0 0;font-size:15px"><span style="color:var(--muted)">Best way:</span> <b>${esc(d.how)}</b></p>
-      <div class="grid2"><button class="btn soft" id="dShow">Show on map</button><a class="btn pri" target="_blank" rel="noopener" href="https://uri.amap.com/navigation?from=${a.lng},${a.lat},${encodeURIComponent(a.name)}&to=${b.lng},${b.lat},${encodeURIComponent(b.name)}&mode=car&coordinate=gaode&callnative=1">Amap route</a></div>
-      <p class="foot" style="padding:10px 0 0">Road distance and times are estimates (×1.3–1.4 for Chongqing's hills and bridges). Amap shows live traffic.</p></div>`;}
-  else h+=`<div class="empty">${a?'<b>Now choose B</b>':'<b>Choose two places</b>'}Tap A and B above, or open any place and tap “From here” or “To here”.</div>`;
-  if(a){const near=points().filter(p=>p!==a&&key(p)!==key(a)).map(p=>[p,hav(a,p)]).sort((x,y)=>x[1]-y[1]).slice(0,8);
-    h+=`<div class="gh" style="padding-left:28px">Closest to A</div><div class="group">${near.map(([p,k],i)=>`<button class="item" style="grid-template-columns:12px minmax(0,1fr) auto" data-n="${i}"><span class="dot" style="background:${cat(p)[0]}"></span><div><div class="nm">${esc(p.name)}</div><div class="sm">${esc(cat(p)[1])}</div></div><div class="km"><b>${k.toFixed(1)} km</b></div></button>`).join('')}</div>`;
-    $('dbody').innerHTML=h;$('dbody').querySelectorAll('[data-n]').forEach(bt=>bt.onclick=()=>{calc.b=near[+bt.dataset.n][0];renderDist();});}
-  else $('dbody').innerHTML=h;
-  $('fA').onclick=()=>pick('a');$('fB').onclick=()=>pick('b');
-  $('dSwap').onclick=()=>{[calc.a,calc.b]=[calc.b,calc.a];renderDist();};$('dHotel').onclick=()=>{calc.a=HOTEL;renderDist();};$('dClr').onclick=()=>{calc={a:null,b:null};route=null;renderDist();};
-  const sh=$('dShow');if(sh)sh.onclick=()=>{route=[a,b];switchTab('map');drawMap();setTimeout(()=>fit([a,b],250),60);};
-  route=a&&b?[a,b]:null;
+/* ---------- PLAN ---------- */
+function renderPlan(anim){
+  setLine(day);
+  const d=DAYS[day-1],st=ST.plan[day-1],fl=FLIGHTS[day];
+  const used=new Set(st.map(s=>s.pod)),pods=PODS.filter(p=>p!=='Early morning'||used.has(p));
+  let h='',num=0,prev=null;
+  if(fl&&fl.at==='start')h+=`<li class="flight">${icon('Transport','')}<span>${fl.t}</span></li>`;
+  pods.forEach(p=>{
+    h+=`<li class="podh" data-pod="${p}"><span>${PODZH[p]} ${p}</span>${wxChip(day,p)}</li>`;
+    const list=st.filter(s=>s.pod===p);
+    if(!list.length)h+=`<li class="free" data-free="${p}">Free time · drag a stop here to fill it</li>`;
+    list.forEach(s=>{const it=item(s);num++;
+      if(prev){const k=hav(prev,it);h+=`<li class="hop">${k<0.05?'Same spot':`${hop(k)} · ${fmtK(k)}`}</li>`;}
+      prev=it;const dn=isStamped(s.id);
+      h+=`<li class="st ${dn?'done':''}" data-sid="${s.id}"><i class="sd">${num}</i><button class="body" data-act="${s.id}"><b>${esc(label(it))}</b>${dn?'<em class="mini-stamp">打卡</em>':''}<small>${CAT[it.cat][0]}${it.km?` · ${it.km} km from hotel`:''}</small>${s.note?`<span class="note">${esc(s.note)}</span>`:''}</button>
+        <button class="handle" aria-label="Drag to reorder ${esc(label(it))}"><svg class="ic" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></button></li>`;});
+  });
+  if(fl&&fl.at==='end')h+=`<li class="flight">${icon('Transport','')}<span>${fl.t}</span></li>`;
+  $('vPlan').innerHTML=`<div class="days" role="group" aria-label="Day">${DAYS.map((p,i)=>`<button data-day="${i+1}" style="--lc:${LINE[i]};--li:${LINE_INK[i]}" aria-pressed="${i+1===day}"><i>${i+1}</i>${p.d.slice(0,6)}</button>`).join('')}</div>
+    <h1 class="p-title">Day ${day} line</h1><div class="p-sub">${d.zh} · ${d.en}</div>
+    <div class="wxcap">${esc(wxNote())}</div>
+    <ol class="tl ${anim?'cascade':''}" id="tl">${h}</ol>
+    <p class="note2">Tap a stop to 打卡, undo a stamp or move it to another day. Drag ≡ to reorder; drop it under another part of the day to move it there.<br><br>
+    Changes stay on this phone. The master plan is the Itinerary tab in the trip spreadsheet. <button id="reset">Reset to the spreadsheet's plan</button></p>`;
+  if(anim)$('tl').querySelectorAll(':scope>*').forEach((e,i)=>e.style.animationDelay=(i*28)+'ms');
+  $('vPlan').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=+b.dataset.day;renderPlan(true);});
+  $('vPlan').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>openActions(day,b.dataset.act,()=>keepScroll(()=>renderPlan(false))));
+  $('reset').onclick=()=>openSheet(`<h3 id="asH">Reset to the spreadsheet's plan?</h3><p>This undoes the moves and 打卡 stamps on this phone. Your Want to go list stays.</p><div class="grid"><button class="btn pri" id="rsYes">Reset</button><button class="btn out" data-close>Cancel</button></div>`,close=>{$('rsYes').onclick=()=>{const w=ST.want;ST=freshState();ST.want=w;save();close();renderPlan(true);toast('Back to the spreadsheet\'s plan');};});
+  wireDrag();
 }
-function pick(w){pickFor=w;
-  $('pbodyP').innerHTML=`<div class="pick-s"><h2 style="margin:4px 0 10px;font-size:20px">Choose ${w==='a'?'A (start)':'B (destination)'}</h2><label class="search"><input id="pq" type="search" placeholder="Search a place" autocomplete="off" enterkeyhint="search" aria-label="Search a place"></label></div><div id="plist"></div>`;
-  openSheet('picker');const q=$('pq');q.oninput=renderPick;renderPick();}
-function renderPick(){
-  const q=($('pq').value||'').trim().toLowerCase(),ref=pickFor==='b'&&calc.a?calc.a:null;
-  let ps=points().filter(p=>p.cat==='hotel'?(!q||'hotel 酒店'.includes(q)):matches(p,q)).map(p=>[p,ref?hav(ref,p):(p.km??0)]);
-  ps.sort((x,y)=>x[0].cat==='hotel'?-1:y[0].cat==='hotel'?1:x[1]-y[1]);
-  $('plist').innerHTML=ps.slice(0,150).map(([p,k],i)=>`<button class="prow" data-i="${i}"><span class="dot" style="background:${cat(p)[0]}"></span><span>${esc(p.name)}<small>${esc(cat(p)[1])}${p.area?' · '+esc(p.area):''}</small></span><i>${p.cat==='hotel'&&!ref?'':k.toFixed(1)+' km'}</i></button>`).join('')||'<div class="empty">No place matches.</div>';
-  $('plist').querySelectorAll('.prow').forEach(b=>b.onclick=()=>{calc[pickFor]=ps[+b.dataset.i][0];closeSheets();renderDist();});
+/* drag to reorder: the stop follows your finger; the dividers decide its part of the day */
+function wireDrag(){
+  const tl=$('tl');
+  tl.querySelectorAll('.handle').forEach(hd=>hd.addEventListener('pointerdown',e=>{
+    e.preventDefault();const li=hd.closest('.st');li.classList.add('drag');
+    const view=$('vPlan');let lastY=e.clientY,raf=0;
+    tl.querySelectorAll('.hop').forEach(x=>x.style.visibility='hidden');
+    const place=()=>{
+      const vr=view.getBoundingClientRect();if(lastY>vr.bottom-70)view.scrollTop+=10;if(lastY<vr.top+70)view.scrollTop-=10;
+      const items=[...tl.querySelectorAll(':scope>.st:not(.drag),:scope>.podh,:scope>.free')];
+      let done=false;
+      for(const el of items){const r=el.getBoundingClientRect();if(lastY<r.top+r.height/2){if(li.nextElementSibling!==el)tl.insertBefore(li,el);done=true;break;}}
+      if(!done){const lastEl=items[items.length-1];if(lastEl&&lastEl.nextElementSibling!==li)lastEl.after(li);}
+      raf=requestAnimationFrame(place);};
+    raf=requestAnimationFrame(place);
+    const move=ev=>{lastY=ev.clientY;ev.preventDefault();};
+    const up=()=>{cancelAnimationFrame(raf);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+      li.classList.remove('drag');
+      const order=[];let pod='Morning';tl.querySelectorAll(':scope>li').forEach(el=>{if(el.classList.contains('podh'))pod=el.dataset.pod;else if(el.classList.contains('st'))order.push([el.dataset.sid,pod]);});
+      const byId=Object.fromEntries(ST.plan[day-1].map(s=>[s.id,s]));
+      ST.plan[day-1]=order.map(([id,p])=>({...byId[id],pod:p}));save();keepScroll(()=>renderPlan(false));};
+    document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  }));
+}
+
+/* ---------- action sheets ---------- */
+function openSheet(html,wire){
+  const sc=$('scrim'),as=$('as');sc.hidden=false;as.hidden=false;as.innerHTML='<i class="grab"></i>'+html;
+  requestAnimationFrame(()=>{sc.classList.add('on');as.classList.add('on');});
+  const close=()=>{sc.classList.remove('on');as.classList.remove('on');setTimeout(()=>{sc.hidden=true;as.hidden=true;},300);};
+  sc.onclick=close;as.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);wire(close);
+  const f=as.querySelector('button');f&&f.focus({preventScroll:true});
+}
+function openActions(d,id,after){
+  const list=ST.plan[d-1],i=list.findIndex(s=>s.id===id);if(i<0)return;const s=list[i],it=item(s),dn=isStamped(id);
+  openSheet(`<h3 id="asH">${esc(label(it))}</h3><p>Day ${d} · stop ${i+1} · ${PODZH[s.pod]} ${s.pod}${dn?' · 打卡 ✓':''}</p>
+    <div class="grid">
+      <button class="btn ${dn?'out':'pri'} full" id="aStamp">${dn?'Remove 打卡 · not been yet':'打卡 · Been there'}</button>
+      <button class="btn out" id="aUp" ${i===0?'disabled':''}>↑ Move up</button><button class="btn out" id="aDown" ${i===list.length-1?'disabled':''}>↓ Move down</button>
+      <span class="lbl">Move to another day</span>
+      <div class="daysrow">${DAYS.map((x,k)=>`<button data-to="${k+1}" style="--lc:${LINE[k]};--li:${LINE_INK[k]}" ${k+1===d?'disabled':''} aria-label="Move to day ${k+1}">${k+1}</button>`).join('')}</div>
+      ${it.row?`<button class="btn out" id="aOpen">See place</button>`:'<span></span>'}<button class="btn out" data-close>Cancel</button>
+    </div>`,close=>{
+    $('aStamp').onclick=()=>{setStamp(id,!dn);close();toast(dn?'Stamp removed':'打卡 ✓');after();};
+    $('aUp').onclick=()=>{if(i>0){const p=list[i-1];[list[i-1],list[i]]=[list[i],list[i-1]];s.pod=p.pod;save();close();after();}};
+    $('aDown').onclick=()=>{if(i<list.length-1){const n=list[i+1];[list[i+1],list[i]]=[list[i],list[i+1]];s.pod=n.pod;save();close();after();}};
+    $('as').querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{const to=+b.dataset.to;list.splice(i,1);const tgt=ST.plan[to-1];
+      const at=tgt.filter(x=>PODS.indexOf(x.pod)<=PODS.indexOf(s.pod)).length;tgt.splice(at,0,s);save();close();toast(`Moved to Day ${to} · ${s.pod}`);after();});
+    $('aOpen')&&($('aOpen').onclick=()=>{close();openPlace(it.row);});
+  });
+}
+function openAdd(row,after){
+  const it=BY[row];
+  openSheet(`<h3 id="asH">Add ${esc(label(it))}</h3><p>Pick a day, then a part of the day. It goes at the end of that part.</p>
+    <div class="grid"><span class="lbl">Day</span><div class="daysrow" id="adDays">${DAYS.map((x,k)=>`<button data-d="${k+1}" style="--lc:${LINE[k]};--li:${LINE_INK[k]}" aria-label="Day ${k+1}">${k+1}</button>`).join('')}</div>
+    <span class="lbl">Part of the day</span>${['Morning','Afternoon','Evening','Night'].map(p=>`<button class="btn out" data-p="${p}">${PODZH[p]} ${p}</button>`).join('')}
+    <button class="btn out full" data-close>Cancel</button></div>`,close=>{
+    let dd=day;const ds=$('adDays');const mark=()=>ds.querySelectorAll('button').forEach(b=>{const on=+b.dataset.d===dd;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});mark();
+    ds.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dd=+b.dataset.d;mark();});
+    $('as').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p,tgt=ST.plan[dd-1];const at=tgt.filter(x=>PODS.indexOf(x.pod)<=PODS.indexOf(p)).length;
+      tgt.splice(at,0,{r:row,pod:p,note:null,id:'a'+Date.now()});save();close();toast(`Added to Day ${dd} · ${p}`);after();});
+  });
 }
 
 /* ---------- tabs ---------- */
-function switchTab(t){tab=t;
-  document.querySelectorAll('.tabbar [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  $('pgList').hidden=t!=='list';$('pgDist').hidden=t!=='dist';$('pgSaved').hidden=t!=='saved';
-  if(t==='list')renderList();if(t==='dist')renderDist();if(t==='saved')renderSaved();
-  if(t==='map'){drawMap();}
-  store.set('cqv2-tab',t);
+function show(v,keepBack){
+  ['vToday','vMap','vExplore','vPlace','vPlan'].forEach(x=>$(x).hidden=x!==v);
+  const tabV=v==='vPlace'?back:v;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===tabV));
+  const el=$(v);el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');el.scrollTop=0;
+  if(!keepBack&&v!=='vPlace')back=v;
+  if(v==='vMap')renderMap();
+  if(v==='vExplore')renderExplore();
+  if(v==='vPlan')renderPlan(true);
+  if(v==='vToday')renderToday();
 }
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
-/* ---------- boot ---------- */
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
-Promise.all(['places.json','districts.json','rivers.json'].map(u=>fetch(u).then(r=>r.json()))).then(([pl,dist,riv])=>{
-  P=pl;P.rivers=riv.filter(r=>r.pair!=='北碚区|渝北区');
-  HOTEL={name:'Your hotel · SENSE SCENE HOTEL',cat:'hotel',lat:P.hotel.lat,lng:P.hotel.lng,km:0,how:'You are here',
-    what:'Your base for the trip. Every distance in the app is measured from here.',area:'民生路329号 渝海大厦3楼, 解放碑, 渝中区'};
-  echarts.registerMap('cq',dist);chart=echarts.init($('map'),null,{renderer:'canvas'});
-  mapChips();listChips();updBadge();drawMap(false);setTimeout(GO.hotel,30);
-  chart.on('georoam',()=>sched(160));
-  chart.on('click',p=>{if(p.data&&p.data.it)showCard(p.data.it);else if(p.data&&p.data.hotel)showCard(HOTEL);});
-  chart.getZr().on('click',e=>{if(!e.target&&cardIt)closeCard();});
-  addEventListener('resize',()=>{chart.resize();sched(200);});
-  document.querySelectorAll('.tabbar [data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeCard();GO[b.dataset.go]();});
-  $('bHotel').onclick=()=>GO.hotel();$('bRings').onclick=()=>{ringsOn=!ringsOn;$('bRings').setAttribute('aria-pressed',ringsOn);drawMap();};
-  $('sbar').onclick=()=>{switchTab('list');setTimeout(()=>$('lq').focus(),50);};
-  let qt;$('lq').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{lq=e.target.value.trim().toLowerCase();$('lqx').hidden=!lq;renderList();},120);};
-  $('lq').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
-  $('lqx').onclick=()=>{$('lq').value='';lq='';$('lqx').hidden=true;renderList();};
-  $('lsort').querySelectorAll('button').forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;$('lsort').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList();});
-  $('ssw').querySelectorAll('button').forEach(b=>b.onclick=()=>{savedView=b.dataset.s;renderSaved();});
-  $('scrim').onclick=closeSheets;
-  addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('driver').hidden)$('driver').hidden=true;else closeSheets();}});
-  /* Add-to-Home-Screen hint: iPhone/iPad Safari, not already opened from the Home Screen */
+Promise.all(['places.json','districts.json','rivers.json','itinerary.json'].map(u=>fetch(u).then(r=>r.json()))).then(async([pl,dist,riv,itin])=>{
+  SHEET_PLAN=itin.days;SHEET_STAMP=itin.exported||'';
+  todayDay=day=mapDay=tripDay();
+  P=pl;P.rivers=riv.filter(r=>r.pair!=='北碚区|渝北区');H=P.hotel;BY={};P.items.forEach(i=>BY[i.row]=i);
+  echarts.registerMap('cq',dist);ST=load();
+  /* the spreadsheet's plan changed since this phone copied it: take the new plan, keep this phone's hearts, and keep stamps on stops that are still there */
+  if(ST.sheet!==SHEET_STAMP){const old=ST,fresh=freshState(),key=s=>s.r+'|'+s.pod;
+    const oldStamped=new Set(old.plan.flat().filter(s=>old.stamped.includes(s.id)).map(key));
+    fresh.plan.flat().forEach(s=>{if(oldStamped.has(key(s))){fresh.stamped.push(s.id);fresh.stampOrder.push(s.id);}});
+    fresh.want=[...new Set([...(old.want||[]),...fresh.want])];ST=fresh;save();}
+  await loadWeather();
+  /* if this phone has already allowed location, use it without asking again */
+  try{const pm=navigator.permissions&&await navigator.permissions.query({name:'geolocation'});if(pm&&pm.state==='granted')await new Promise(r=>askGPS(r));}catch(e){}
+  const h=location.hash.slice(1);
+  if(h==='map')show('vMap');else if(h==='plan')show('vPlan');else if(h==='explore')show('vExplore');else if(h==='place')openPlace(5);else renderToday();
+  document.body.dataset.ready='1';
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-  if(ios&&!standalone&&!store.get('cqv2-install-hidden',false)&&!(()=>{try{return sessionStorage.getItem('cqv2-later')}catch(e){return null}})())$('install').hidden=false;
-  $('instLater').onclick=()=>{$('install').hidden=true;try{sessionStorage.setItem('cqv2-later','1')}catch(e){}};
-  $('instDone').onclick=()=>{$('install').hidden=true;store.set('cqv2-install-hidden',true);};
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(store.get('cqv2-install-hidden',false)||standalone)return;const box=$('install');
+  const hid=()=>{try{return localStorage.getItem('cq-install-hidden')||sessionStorage.getItem('cq-install-later')}catch(e){return null}};
+  if(ios&&!standalone&&!hid())$('install').hidden=false;
+  $('instLater').onclick=()=>{$('install').hidden=true;try{sessionStorage.setItem('cq-install-later','1')}catch(e){}};
+  $('instDone').onclick=()=>{$('install').hidden=true;try{localStorage.setItem('cq-install-hidden','1')}catch(e){}};
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(standalone||hid())return;const box=$('install');
     box.querySelector('ol').innerHTML='<li>Tap <b style="display:inline">Install</b> below</li>';box.hidden=false;
     $('instDone').textContent='Install';$('instDone').onclick=async()=>{box.hidden=true;e.prompt();try{await e.userChoice}catch(_){}};});
-  const last=store.get('cqv2-tab','map');if(last!=='map')switchTab(last);
-  const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',()=>drawMap());
-  new MutationObserver(()=>drawMap()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-}).catch(()=>{$('map').innerHTML='<p style="padding:120px 24px;text-align:center">The map data could not load. Pull down or reopen to try again.</p>';});
+}).catch(e=>{console.error(e);$('vToday').innerHTML='<p class="note2">The trip data could not load. Check your connection and reopen the app.</p>';});
 }
 </script>
 </body>
