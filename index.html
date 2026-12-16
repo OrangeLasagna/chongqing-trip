@@ -353,6 +353,38 @@ button{cursor:pointer}
 .st.cur .sd{transform:scale(1.15)}
 .note2{position:relative}
 </style>
+<style>
+/* ---------- day stack recap: when a day is fully stamped ---------- */
+.rc{position:absolute;inset:0;z-index:35;background:var(--ink);background-image:radial-gradient(rgba(255,255,255,.1) 1.3px,transparent 1.5px);background-size:12px 12px;color:#fff;overflow-y:auto;scrollbar-width:none;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px);opacity:0;transition:opacity .3s}
+.rc.on{opacity:1}
+.rc .rh{display:flex;align-items:center;justify-content:space-between;gap:10px;font:800 13px var(--sign);text-transform:uppercase;letter-spacing:.06em}
+.rc .rh button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);display:grid;place-items:center}
+.rc .rh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.rc .pile{position:relative;margin:10px auto 0;width:100%;max-width:300px}
+.rc .tk{position:absolute;left:0;right:0;height:32px;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding-right:8px;border-radius:9px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),3px 3px 0 var(--pink);font:900 14px var(--zh);opacity:0;transform:translateY(-480px) rotate(var(--r));transition:transform .55s cubic-bezier(.3,1.25,.5,1),opacity .2s}
+.rc .tk.in{opacity:1;transform:translateY(0) rotate(var(--r))}
+.rc .tk i{height:100%;display:grid;place-items:center;border-radius:9px 0 0 9px;background:var(--lc);color:var(--li);font:400 15px var(--fat);font-style:normal}
+.rc .tk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .tk em{font:400 11px var(--stamp);font-style:normal;color:#b3211a;border:2px solid #b3211a;border-radius:999px;padding:0 5px;transform:rotate(-8deg)}
+.rc .card{position:relative;margin:18px auto 0;max-width:340px;border-radius:20px;background:#fff;color:var(--ink);overflow:hidden;box-shadow:0 0 0 2.5px #fff,6px 6px 0 var(--pink);opacity:0;transform:translateY(60px);transition:transform .6s cubic-bezier(.2,.9,.2,1),opacity .3s}
+.rc .card.up{opacity:1;transform:none}
+.rc .card .im{position:relative;height:130px;background:var(--ph) center/cover,var(--lc)}
+.rc .card .im::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,20,64,0) 35%,rgba(13,20,64,.75))}
+.rc .card .im b{position:absolute;left:14px;bottom:10px;z-index:1;color:#fff;font:400 38px/1 var(--fat)}
+.rc .card .im img{position:absolute;right:-4px;bottom:-6px;z-index:1;width:118px;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.rc .card .bd{padding:12px 14px 14px}
+.rc .card small{font:800 12px var(--sign);color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.rc .card h3{margin:2px 0 0;font:900 20px/1.2 var(--zh)}
+.rc .card .en{font:700 14px var(--sign);color:var(--ink2)}
+.rc .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.rc .stats div{border-radius:10px;background:var(--tint);padding:7px 8px;font:700 11px/1.2 var(--sign);color:var(--ink2)}
+.rc .stats b{display:block;font:400 22px/1.1 var(--fat);color:var(--lc2,var(--ink))}
+.rc .names{margin:10px 0 0;font:700 13px/1.5 var(--zh);color:var(--ink)}
+.rc .hint2{margin:14px auto 0;max-width:340px;text-align:center;font:700 13px var(--sign);opacity:.85}
+.rc .done{display:flex;width:100%;max-width:340px;margin:12px auto 0}
+.rc .done.btn.pri{background:#fff;color:var(--ink)}
+.recapbtn{margin-top:12px}
+</style>
 <nav class="tabs" role="tablist" aria-label="Sections">
   <button role="tab" data-v="vToday" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
   <button role="tab" data-v="vMap" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Map</button>
@@ -524,7 +556,7 @@ function renderToday(){
     <button class="stampbtn" id="stampBtn" aria-label="打卡: mark ${esc(label(it))} as been there">打卡<br>✓</button>
     <div class="stampmark" id="stampMark">打卡<br>${todayDay}·${ni+1}</div>
     ${ticketHTML(cur,ni,it,o)}
-  </div>`:`<div class="daydone">今日全部打卡 ✓<br><span class="meta">Every station on today's line is stamped.</span></div>`}
+  </div>`:`<div class="daydone">今日全部打卡 ✓<br><span class="meta">Every station on today's line is stamped.</span><br><button class="btn pri recapbtn" data-recap="${todayDay}">See today's recap</button></div>`}
   <div class="sec"><div class="sec-h"><h2>Today's line</h2><span class="meta" id="doneMeta">${doneCount} of ${n} stamped</span></div>
     <div class="lu" id="lu">${luHTML()}</div>
     <div class="sec-h"><h2>Food near ${o.src==='gps'?'you':esc(o.short)}</h2><span class="meta">closest 3</span></div>
@@ -609,6 +641,32 @@ const INK=(()=>{
     finale(){const d=fit();LINE.forEach((c,i)=>setTimeout(()=>{add(cv.width*(.15+i*.175),cv.height*.55,70,[c,'#ff6fa0'],18,d);go();},i*90));}
   };
 })();
+/* day stack recap: the day's tickets drop into a stack, then fold into a card to screenshot */
+function openRecap(d){
+  const st=ST.plan[d-1],D=DAYS[d-1];if(!st.length)return;
+  const it=st.map(item),real=it.filter(x=>x.cat!=='Transport'&&x.lat!=null);
+  let km=0;for(let k=1;k<real.length;k++)km+=hav(real[k-1],real[k]);
+  const dn=st.filter(s=>isStamped(s.id)).length,old=$('recap');old&&old.remove();
+  const el=document.createElement('div');el.className='rc';el.id='recap';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',`Day ${d} recap`);
+  el.style.cssText=`--lc:${LINE[d-1]};--li:${LINE_INK[d-1]};--lc2:${d===4?'#8a5f00':LINE[d-1]}`;
+  const step=26,ph=step*(st.length-1)+36;
+  el.innerHTML=`<div class="rh"><span>Day ${d} · ${D.d}</span><button aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="pile" style="height:${ph}px">${st.map((s,k)=>`<div class="tk" style="top:${k*step}px;--r:${((k*37)%7)-3}deg"><i>${k+1}</i><span>${esc(label(it[k]))}</span>${isStamped(s.id)?'<em>打卡</em>':''}</div>`).join('')}</div>
+    <div class="card"><div class="im" style="--ph:url(photos/cover-d${d}.jpg)"><b>Day ${d} ✓</b><img src="trio.png" alt=""></div>
+      <div class="bd"><small>重庆 · ${D.d} 2027</small><h3>${D.zh}</h3><div class="en">${esc(D.en)}</div>
+      <div class="stats"><div><b>${st.length}</b>stops</div><div><b>${dn}</b>打卡 stamps</div><div><b>${km<10?km.toFixed(1):Math.round(km)}</b>km between stops</div></div></div></div>
+    <p class="hint2">Screenshot this to share in the family chat. Distance is straight-line between stops, not counting the airport.</p>
+    <button class="btn pri done">Done</button>`;
+  $('phone').appendChild(el);
+  const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300);document.removeEventListener('keydown',esc_);};
+  const esc_=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',esc_);
+  el.querySelector('.rh button').onclick=close;el.querySelector('.done').onclick=close;
+  const tks=[...el.querySelectorAll('.tk')],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add('on');
+    tks.forEach((t,k)=>setTimeout(()=>t.classList.add('in'),reduce?0:250+k*130));
+    setTimeout(()=>el.querySelector('.card').classList.add('up'),reduce?0:250+tks.length*130+250);}));
+  el.querySelector('.rh button').focus({preventScroll:true});
+}
 function stampNext(){
   const st=todayStops(),i=nextIdx();if(i<0)return;const s=st[i];
   const btn=$('stampBtn');btn.disabled=true;
@@ -623,7 +681,7 @@ function stampNext(){
     $('train').style.left=stationX(ni<0?n-1:ni,n)+'%';
     $('lu').innerHTML=luHTML();const li=$('lu-'+s.id);li&&li.classList.add('pop');wireLu();
     $('doneMeta').textContent=`${st.filter(x=>isStamped(x.id)).length} of ${n} stamped`;
-    if(ni<0){INK.finale();flipTo('今日完成');setTimeout(renderToday,900);toast('Every station stamped today!');return;}
+    if(ni<0){INK.finale();flipTo('今日完成');setTimeout(renderToday,900);setTimeout(()=>openRecap(todayDay),1500);return;}
     const nx=st[ni],it=item(nx);flipTo(flapTxt(it));
     setTimeout(()=>{const tw=$('tw');$('ticket').remove();tw.insertAdjacentHTML('beforeend',ticketHTML(nx,ni,it,origin()));
       mark.classList.remove('go');mark.style.opacity='';mark.style.transition='';mark.innerHTML=`打卡<br>${todayDay}·${ni+1}`;
@@ -906,6 +964,7 @@ function renderPlan(anim){
     <div class="p-cover" style="--ph:url(photos/cover-d${day}.jpg)"><h1>Day ${day} line</h1><div>${d.zh} · ${d.en}</div></div>
     <div class="ridebar" id="ride" aria-live="polite"><div class="rp"><b id="rPod"></b><span id="rWx"></span></div><div class="rn"><span id="rN">00</span><small>/${String(st.length).padStart(2,'0')}</small><em id="rDone"></em></div></div>
     <div class="wxcap">${esc(wxNote())}</div>
+    ${st.length&&st.every(x=>isStamped(x.id))?`<div style="padding:0 18px"><button class="btn pri recapbtn" data-recap="${day}">Day ${day} all stamped · see the recap</button></div>`:''}
     <div class="tlw"><ol class="tl ${anim?'cascade':''}" id="tl">${h}</ol><i class="ridefill" id="rFill"></i>
     <svg class="ridetrain" id="rTrain" viewBox="0 0 24 40" aria-hidden="true"><rect x="3" y="2" width="18" height="36" rx="7" fill="#ffd36b" stroke="#16205e" stroke-width="2.5"/><rect x="7" y="7" width="10" height="7" rx="2" fill="#16205e"/><rect x="7" y="17" width="10" height="7" rx="2" fill="#16205e"/><rect x="7" y="27" width="10" height="5" rx="2" fill="#16205e"/></svg></div>
     <p class="note2">Tap a stop to 打卡, undo a stamp or move it to another day. Drag ≡ to reorder; drop it under another part of the day to move it there.<br><br>
@@ -982,7 +1041,7 @@ function openActions(d,id,after){
       <div class="daysrow">${DAYS.map((x,k)=>`<button data-to="${k+1}" style="--lc:${LINE[k]};--li:${LINE_INK[k]}" ${k+1===d?'disabled':''} aria-label="Move to day ${k+1}">${k+1}</button>`).join('')}</div>
       ${it.row?`<button class="btn out" id="aOpen">See place</button>`:'<span></span>'}<button class="btn out" data-close>Cancel</button>
     </div>`,close=>{
-    $('aStamp').onclick=()=>{setStamp(id,!dn);close();toast(dn?'Stamp removed':'打卡 ✓');after();};
+    $('aStamp').onclick=()=>{setStamp(id,!dn);close();after();const all=ST.plan[d-1].every(x=>isStamped(x.id));if(!dn&&all){INK.finale();setTimeout(()=>openRecap(d),700);}else toast(dn?'Stamp removed':'打卡 ✓');};
     $('aUp').onclick=()=>{if(i>0){const p=list[i-1];[list[i-1],list[i]]=[list[i],list[i-1]];s.pod=p.pod;save();close();after();}};
     $('aDown').onclick=()=>{if(i<list.length-1){const n=list[i+1];[list[i+1],list[i]]=[list[i],list[i+1]];s.pod=n.pod;save();close();after();}};
     $('as').querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{const to=+b.dataset.to;list.splice(i,1);const tgt=ST.plan[to-1];
@@ -1017,6 +1076,7 @@ function show(v,keepBack){
   if(v==='vToday')renderToday();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('phone').addEventListener('click',e=>{const b=e.target.closest('[data-recap]');if(b)openRecap(+b.dataset.recap);});
 
 fetch('t2s.json').then(r=>r.json()).then(m=>{T2S=new Map([...m.t].map((c,i)=>[c,[...m.s][i]]));P&&P.items.forEach(i=>delete i._h);}).catch(()=>{});
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
