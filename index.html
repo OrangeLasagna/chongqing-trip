@@ -624,10 +624,14 @@ const AREAS=[['Jiefangbei & Yuzhong',i=>/Jiefangbei|Linjiangmen|Hongyadong|Jiaoc
  ['Ciqikou & Shapingba',i=>/Ciqikou|Shapingba|三峡广场/.test(i.area)&&i.km<20],
  ['Further out',i=>i.km>=8]];
 const areaOf=i=>{if(!i.area)return null;for(const [n,f] of AREAS)if(f(i))return n;return null;};
+/* search folds traditional to simplified (話梅 = 话梅) and ignores case, spaces and full-width letters */
+let T2S=null;
+const fold=t=>{t=String(t||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');if(T2S)t=t.replace(/[\u3400-\u9fff]/g,c=>T2S.get(c)||c);return t;};
+const hay=i=>i._h||(i._h=fold(i.name+' '+(i.what||'')+' '+(i.area||'')+' '+(i.tips||'')+' '+CAT[i.cat][0]+' '+CAT[i.cat][1]+' '+(areaOf(i)||'')));
 const XS={q:'',cats:new Set(),area:null,f:new Set(),sort:'near',from:'auto'};
 function xOrigin(){
   if(XS.from==='hotel')return {lat:H.lat,lng:H.lng,src:'hotel',short:'the hotel',name:'the hotel'};
-  if(XS.from==='next'){const s=todayStops()[nextIdx()];if(s){const it=item(s);return {lat:it.lat,lng:it.lng,src:'next',short:label(it),name:label(it)};}}
+  if(XS.from==='next'){const s=todayStops().find(x=>!isStamped(x.id)&&item(x).cat!=='Transport');if(s){const it=item(s);return {lat:it.lat,lng:it.lng,src:'next',short:label(it),name:label(it)};}}
   return origin();
 }
 function renderExplore(){
@@ -635,12 +639,18 @@ function renderExplore(){
   const base=P.items.filter(i=>i.lat!=null&&i.cat!=='Transport');
   const counts={};base.forEach(i=>counts[i.cat]=(counts[i.cat]||0)+1);
   const acounts={};base.forEach(i=>{const a=areaOf(i);if(a)acounts[a]=(acounts[a]||0)+1;});
-  const q=XS.q.trim().toLowerCase();
+  const q=fold(XS.q);
   let res=base.filter(i=>(!XS.cats.size||XS.cats.has(i.cat))&&(!XS.area||areaOf(i)===XS.area)
-    &&(!q||(i.name+' '+(i.what||'')+' '+(i.area||'')+' '+CAT[i.cat][0]+' '+CAT[i.cat][1]).toLowerCase().includes(q))
+    &&(!q||hay(i).includes(q))
     &&(!XS.f.has('r45')||(i.rating||0)>=4.5)&&(!XS.f.has('cheap')||(i.price!=null&&i.price<=50))&&(!XS.f.has('mid')||(i.price!=null&&i.price>50&&i.price<=150))
     &&(!XS.f.has('want')||ST.want.includes(i.row))&&(!XS.f.has('notdone')||!stampedR.has(i.row))&&(!XS.f.has('notplan')||!inPlan.has(i.row)))
     .map(i=>({i,k:hav(o,i)}));
+  /* what the filters and area are hiding from this search or craving */
+  const FL={want:'♡ Want to go',r45:'★ 4.5+',cheap:'¥ up to 50',mid:'¥ 50–150',notdone:'Not stamped yet',notplan:'Not in the plan'};
+  const loose=base.filter(i=>(!XS.cats.size||XS.cats.has(i.cat))&&(!q||hay(i).includes(q)));
+  const shown=new Set(res.map(x=>x.i.row)),hiddenN=loose.filter(i=>!shown.has(i.row)).length;
+  const why=[...[...XS.f].map(k=>FL[k]),...(XS.area?[XS.area]:[])];
+  const noData=(XS.f.has('r45')||XS.f.has('cheap')||XS.f.has('mid'))?' Places with no rating or price yet are left out by the ★ and ¥ filters.':'';
   res.sort(XS.sort==='near'?(a,b)=>a.k-b.k:(a,b)=>(b.i.rating||0)-(a.i.rating||0)||a.k-b.k);
   const meLbl=o.src==='gps'?'Me (GPS)':o.src==='stamp'&&XS.from==='auto'?`Me · last 打卡 ${o.short}`:XS.from==='auto'?'Me · the hotel':'Me (GPS or last 打卡)';
   const sel=`<select id="xFrom" aria-label="Measure distances from"><option value="auto" ${XS.from==='auto'?'selected':''}>${esc(meLbl)}</option><option value="next" ${XS.from==='next'?'selected':''}>Today's next station</option><option value="hotel" ${XS.from==='hotel'?'selected':''}>The hotel</option></select>`;
@@ -658,6 +668,7 @@ function renderExplore(){
     <div class="sec-h"><h2>Filters</h2></div>
     <div class="filters">${fchip('want',`♡ Want to go · ${ST.want.length}`)}${fchip('r45','★ 4.5+')}${fchip('cheap','¥ up to 50')}${fchip('mid','¥ 50–150')}${fchip('notdone','Not stamped yet')}${fchip('notplan','Not in the plan')}</div>
     <div class="sec-h"><h2 id="xCount">${res.length} place${res.length===1?'':'s'}</h2><div class="seg" role="group" aria-label="Sort"><button data-sort="near" aria-pressed="${XS.sort==='near'}">Nearest</button><button data-sort="top" aria-pressed="${XS.sort==='top'}">Top rated</button></div></div>
+    ${hiddenN&&why.length?`<p class="cap" id="xHidden"><span><b>${hiddenN} more place${hiddenN===1?'':'s'}</b> ${q||XS.cats.size?(hiddenN===1?'matches but is':'match but are'):(hiddenN===1?'is':'are')} hidden by ${why.map(esc).join(', ')}.${noData} <button id="xShowAll">Show them</button></span></p>`:''}
     <div class="res">${res.slice(0,40).map(({i,k})=>`<div class="row" style="--c:${CAT[i.cat][2]}"><span class="ri">${icon(i.cat)}</span>
       <button data-open="${i.row}"><b>${esc(zh(i.name))}${ST.want.includes(i.row)?' <span aria-label="on your Want to go list" style="color:#c42a6c">♥</span>':''}</b><span class="s">${CAT[i.cat][0]}${i.rating?' · ★ '+i.rating.toFixed(1):''}${i.price?' · ¥'+i.price:''}${areaOf(i)?' · '+esc(areaOf(i)):''}</span></button>
       <em>${fmtK(k)}</em><button class="addb ${inPlan.has(i.row)?'in':''}" data-add="${i.row}" aria-label="${inPlan.has(i.row)?'Already in the plan':'Add '+esc(zh(i.name))+' to a day'}">${inPlan.has(i.row)?'✓':'+'}</button></div>`).join('')||'<p class="empty">No places match. Try fewer filters.</p>'}
@@ -667,6 +678,7 @@ function renderExplore(){
   const qi=$('xq');qi.oninput=()=>{XS.q=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{const pos=qi.selectionStart;keepScroll(renderExplore);const nq=$('xq');nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}},250);};
   $('xFrom').onchange=e=>{XS.from=e.target.value;keepScroll(renderExplore);};
   v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const c=b.dataset.cat;XS.cats.has(c)?XS.cats.delete(c):XS.cats.add(c);keepScroll(renderExplore);});
+  $('xShowAll')&&($('xShowAll').onclick=()=>{XS.f.clear();XS.area=null;keepScroll(renderExplore);});
   $('xClr')&&($('xClr').onclick=()=>{XS.cats.clear();keepScroll(renderExplore);});
   v.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{XS.area=XS.area===b.dataset.area?null:b.dataset.area;keepScroll(renderExplore);});
   v.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f;XS.f.has(k)?XS.f.delete(k):XS.f.add(k);if(k==='cheap')XS.f.delete('mid');if(k==='mid')XS.f.delete('cheap');keepScroll(renderExplore);});
@@ -816,6 +828,7 @@ function show(v,keepBack){
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
+fetch('t2s.json').then(r=>r.json()).then(m=>{T2S=new Map([...m.t].map((c,i)=>[c,[...m.s][i]]));P&&P.items.forEach(i=>delete i._h);}).catch(()=>{});
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 Promise.all(['places.json','districts.json','rivers.json','itinerary.json'].map(u=>fetch(u).then(r=>r.json()))).then(async([pl,dist,riv,itin])=>{
   SHEET_PLAN=itin.days;SHEET_STAMP=itin.exported||'';

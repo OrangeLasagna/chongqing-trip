@@ -1,7 +1,7 @@
 // Offline support: app files and trip data load fresh when online, the cached copy when offline.
 // Bump CACHE on every release so phones pick up the new version.
-const CACHE='cq-trip-v4';
-const CORE=['./','index.html','places.json','itinerary.json','districts.json','rivers.json','echarts.min.js','trio.png','manifest.webmanifest',
+const CACHE='cq-trip-v5';
+const CORE=['./','index.html','places.json','itinerary.json','t2s.json','districts.json','rivers.json','echarts.min.js','trio.png','manifest.webmanifest',
   'icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon.png',
   'fonts/overpass-latin-400.woff2','fonts/overpass-latin-700.woff2','fonts/overpass-latin-800.woff2','fonts/overpass-latin-900.woff2',
   'fonts/bagel-fat-one-latin.woff2','fonts/zcool-kuaile-stamp.woff2','fonts/zcool-kuaile-latin.woff2'];
