@@ -385,6 +385,24 @@ button{cursor:pointer}
 .rc .done.btn.pri{background:#fff;color:var(--ink)}
 .recapbtn{margin-top:12px}
 </style>
+<style>
+/* ---------- fly-in opening: once per trip day, before Today ---------- */
+.fly{position:absolute;inset:0;z-index:36;overflow:hidden;background:var(--ink);clip-path:circle(150% at 62% 55%);cursor:pointer}
+.fly.out{transition:clip-path .55s cubic-bezier(.6,0,.2,1);clip-path:circle(0 at 62% 55%)}
+.fly .sky{position:absolute;inset:0;background:var(--ph) 35% center/cover,var(--ink);transform-origin:62% 55%}
+.fly .sky.go{transition:transform 1.4s cubic-bezier(.6,0,.25,1),filter 1.4s;transform:scale(3.2);filter:blur(1.5px) brightness(.7)}
+.fly .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,20,64,.55),rgba(13,20,64,0) 45%)}
+.fly .ttl{position:absolute;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 34px);color:#fff;font:400 42px/1.05 var(--fat);text-shadow:0 2px 10px rgba(0,0,0,.45);transition:opacity .4s}
+.fly .ttl small{display:block;margin-bottom:8px;font:800 13px var(--sign);letter-spacing:.06em;text-transform:uppercase}
+.fly .ttl span{display:block;margin-top:6px;font:900 20px var(--zh)}
+.fly .ttl.gone{opacity:0}
+.fly .pin{position:absolute;left:62%;top:55%;width:44px;height:58px;margin:-58px 0 0 -22px;opacity:0;transform:translateY(-140px)}
+.fly .pin.drop{transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s;opacity:1;transform:none}
+.fly .lab{position:absolute;left:62%;top:calc(55% + 8px);transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:#fff;color:var(--ink);font:900 14px var(--zh);white-space:nowrap;box-shadow:3px 3px 0 var(--pink);opacity:0;transition:opacity .3s .25s}
+.fly .lab.on{opacity:1}
+.fly .skip{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font:800 12px var(--sign)}
+.replay{display:block;margin:0 0 4px;padding:0;min-height:44px;border:0;background:none;color:var(--line);font:800 14px var(--sign);text-decoration:underline;text-underline-offset:3px}
+</style>
 <nav class="tabs" role="tablist" aria-label="Sections">
   <button role="tab" data-v="vToday" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
   <button role="tab" data-v="vMap" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Map</button>
@@ -562,9 +580,11 @@ function renderToday(){
     <div class="sec-h"><h2>Food near ${o.src==='gps'?'you':esc(o.short)}</h2><span class="meta">closest 3</span></div>
     ${originCap(o)}
     <div class="near">${nearHTML(o)}</div>
+    <button class="replay" id="flyAgain">▶ Play the opening again</button>
     <p class="meta" style="margin:14px 0 18px">Tap 打卡 when you've been to a station and the train rides on. Tap a station in the list to undo a stamp.</p></div>`;
   PAPER.mount(document.querySelector('#vToday .board'));
   if(cur)$('stampBtn').onclick=stampNext;
+  $('flyAgain').onclick=playFly;
   wireOpen($('vToday'));wireGPS($('vToday'),renderToday);wireLu();
 }
 function wireLu(){$('lu').querySelectorAll('[data-sid]').forEach(b=>b.onclick=()=>openActions(todayDay,b.dataset.sid,renderToday));}
@@ -666,6 +686,32 @@ function openRecap(d){
     tks.forEach((t,k)=>setTimeout(()=>t.classList.add('in'),reduce?0:250+k*130));
     setTimeout(()=>el.querySelector('.card').classList.add('up'),reduce?0:250+tks.length*130+250);}));
   el.querySelector('.rh button').focus({preventScroll:true});
+}
+/* fly-in opening: the first open of each trip day (and once before the trip) starts on the day's area photo,
+   dives onto the next station, drops a pin and opens onto Today. About 2 seconds; tap to skip. Off with Reduce Motion. */
+function maybeFly(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10),onTrip=today>='2027-02-24'&&today<='2027-02-28',key=onTrip?today:'preview';
+  let seen=null;try{seen=localStorage.getItem('cq-fly');}catch(e){}
+  if(seen===key)return;try{localStorage.setItem('cq-fly',key);}catch(e){}
+  playFly();
+}
+function playFly(){
+  const old=$('fly');old&&old.remove();
+  const d=DAYS[todayDay-1],s=todayStops().find(x=>!isStamped(x.id)),h=new Date(Date.now()+8*3600e3).getUTCHours();
+  const hi=h<11?'早安，重庆':h<17?'午安，重庆':'晚上好，重庆';
+  const el=document.createElement('div');el.className='fly';el.id='fly';el.setAttribute('aria-hidden','true');
+  el.innerHTML=`<div class="sky" style="--ph:url(photos/cover-d${todayDay}.jpg)"></div>
+    <div class="ttl"><small>Day ${todayDay} · ${d.d}</small>${hi}<span>${d.zh}</span></div>
+    <svg class="pin" viewBox="0 0 44 58"><path d="M22 56s20-18 20-33A20 20 0 0 0 2 23c0 15 20 33 20 33z" fill="${LINE[todayDay-1]}" stroke="#fff" stroke-width="3"/><circle cx="22" cy="22" r="8" fill="#fff"/></svg>
+    ${s?`<span class="lab">下一站 · ${esc(label(item(s)))}</span>`:'<span class="lab">今日全部打卡 ✓</span>'}
+    <span class="skip">Tap to skip</span>`;
+  $('phone').appendChild(el);
+  const T=[],end=()=>{T.forEach(clearTimeout);el.classList.add('out');setTimeout(()=>el.remove(),600);};
+  el.onclick=end;
+  T.push(setTimeout(()=>{el.querySelector('.sky').classList.add('go');el.querySelector('.ttl').classList.add('gone');},700));
+  T.push(setTimeout(()=>{el.querySelector('.pin').classList.add('drop');el.querySelector('.lab').classList.add('on');},1750));
+  T.push(setTimeout(end,2700));
 }
 function stampNext(){
   const st=todayStops(),i=nextIdx();if(i<0)return;const s=st[i];
@@ -1094,7 +1140,7 @@ Promise.all(['places.json','districts.json','rivers.json','itinerary.json'].map(
   /* if this phone has already allowed location, use it without asking again */
   try{const pm=navigator.permissions&&await navigator.permissions.query({name:'geolocation'});if(pm&&pm.state==='granted')await new Promise(r=>askGPS(r));}catch(e){}
   const h=location.hash.slice(1);
-  if(h==='map')show('vMap');else if(h==='plan')show('vPlan');else if(h==='explore')show('vExplore');else if(h==='place')openPlace(5);else renderToday();
+  if(h==='map')show('vMap');else if(h==='plan')show('vPlan');else if(h==='explore')show('vExplore');else if(h==='place')openPlace(5);else {renderToday();maybeFly();}
   document.body.dataset.ready='1';
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
