@@ -140,7 +140,7 @@ button{cursor:pointer}
 .near{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .nc{display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:14px;background:var(--tint);border:0;text-align:left;min-height:92px}
 .nc .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
-.nc b{font:900 15px/1.2 var(--zh)}
+.nc b{font:900 15px/1.2 var(--zh);overflow-wrap:anywhere}
 .nc span{font:700 12px var(--sign);color:var(--ink2)}
 </style>
 <section class="view" id="vToday" aria-label="Today"></section>
@@ -547,7 +547,7 @@ function luHTML(){const st=todayStops(),ni=nextIdx();let h='',last='';
   return h;}
 function nearHTML(o){const inPlan=new Set(ST.plan.flat().map(s=>s.r));
   return P.items.filter(i=>i.lat!=null&&!inPlan.has(i.row)&&FOOD.includes(i.cat)).map(i=>({i,k:hav(o,i)})).sort((a,b)=>a.k-b.k).slice(0,3)
-  .map(({i,k})=>`<button class="nc" data-open="${i.row}" style="--c:${CAT[i.cat][2]}"><i class="dot"></i><b>${esc(zh(i.name).slice(0,7))}</b><span>${fmtK(k)}</span></button>`).join('');}
+  .map(({i,k})=>`<button class="nc" data-open="${i.row}" style="--c:${CAT[i.cat][2]}"><i class="dot"></i><b>${esc(zh(i.name))}</b><span>${fmtK(k)}</span></button>`).join('');}
 /* WebGL living paper: drifting, breathing halftone dots and paper grain on the Today board.
    Runs only while Today is on screen and the app is in front; static CSS dots otherwise. */
 const PAPER=(()=>{
