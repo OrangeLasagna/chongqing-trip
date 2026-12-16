@@ -292,6 +292,7 @@ button{cursor:pointer}
   <button role="tab" data-v="vExplore" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16"/></svg>Explore</button>
   <button role="tab" data-v="vPlan" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 5v14M5 7h14M5 12h10M5 17h12"/></svg>Plan</button>
 </nav>
+<canvas id="inkfx" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;z-index:9;pointer-events:none"></canvas>
 <div class="scrim" id="scrim" hidden></div>
 <div class="as" id="as" role="dialog" aria-modal="true" aria-labelledby="asH" hidden></div>
 <div class="toast" id="toast" role="status"></div>
@@ -477,10 +478,41 @@ function luHTML(){const st=todayStops(),ni=nextIdx();let h='',last='';
 function nearHTML(o){const inPlan=new Set(ST.plan.flat().map(s=>s.r));
   return P.items.filter(i=>i.lat!=null&&!inPlan.has(i.row)&&FOOD.includes(i.cat)).map(i=>({i,k:hav(o,i)})).sort((a,b)=>a.k-b.k).slice(0,3)
   .map(({i,k})=>`<button class="nc" data-open="${i.row}" style="--c:${CAT[i.cat][2]}"><i class="dot"></i><b>${esc(zh(i.name).slice(0,7))}</b><span>${fmtK(k)}</span></button>`).join('');}
+/* WebGL ink splash behind the 打卡 stamp; a bigger one in all five line colours when the day is done.
+   Skipped with Reduce Motion or without WebGL (the stamp animation still plays). */
+const INK=(()=>{
+  const cv=document.getElementById('inkfx');let g=null;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){try{g=cv.getContext('webgl',{premultipliedAlpha:false,alpha:true});}catch(e){}}
+  if(!g)return {burst(){},finale(){}};
+  const sh=(t,src)=>{const x=g.createShader(t);g.shaderSource(x,src);g.compileShader(x);return x;};
+  const pr=g.createProgram();
+  g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 p;attribute vec4 c;attribute float s;varying vec4 vc;uniform vec2 res;void main(){vc=c;gl_PointSize=s;gl_Position=vec4(p/res*2.-1.,0,1);gl_Position.y*=-1.;}'));
+  g.attachShader(pr,sh(g.FRAGMENT_SHADER,'precision mediump float;varying vec4 vc;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);float e=.5-.05*sin(atan(q.y,q.x)*5.);gl_FragColor=vec4(vc.rgb,vc.a*(1.-smoothstep(e-.07,e,d)));}'));
+  g.linkProgram(pr);const B=g.createBuffer();g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
+  const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);let parts=[],run=false;
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);return d;};
+  const add=(x,y,n,cols,power,d)=>{for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=(Math.random()**.6)*power*d;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-power*d*.25,life:1,size:(4+Math.random()*16)*d,col:hx(cols[i%cols.length]),drip:Math.random()<.25});}};
+  const tick=()=>{const d=cv.width/cv.getBoundingClientRect().width;g.viewport(0,0,cv.width,cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
+    parts=parts.filter(p=>p.life>0);const a=[];
+    for(const p of parts){p.vx*=.94;p.vy=p.vy*.94+(p.drip?.9:.35)*d;p.x+=p.vx;p.y+=p.vy;p.life-=p.drip?.012:.02;a.push(p.x,p.y,...p.col,Math.min(1,p.life*1.6),p.size*(p.drip?1:.6+p.life*.6));}
+    g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,B);g.bufferData(g.ARRAY_BUFFER,new Float32Array(a),g.DYNAMIC_DRAW);
+    const L=n=>g.getAttribLocation(pr,n);g.enableVertexAttribArray(L('p'));g.vertexAttribPointer(L('p'),2,g.FLOAT,false,28,0);
+    g.enableVertexAttribArray(L('c'));g.vertexAttribPointer(L('c'),4,g.FLOAT,false,28,8);g.enableVertexAttribArray(L('s'));g.vertexAttribPointer(L('s'),1,g.FLOAT,false,28,24);
+    g.uniform2f(g.getUniformLocation(pr,'res'),cv.width,cv.height);g.drawArrays(g.POINTS,0,a.length/7);
+    if(parts.length)requestAnimationFrame(tick);else{run=false;g.clear(g.COLOR_BUFFER_BIT);}};
+  const go=()=>{if(!run){run=true;requestAnimationFrame(tick);}};
+  return {
+    burst(el,color){const d=fit(),r=cv.getBoundingClientRect(),b=el.getBoundingClientRect();
+      add((b.left+b.width/2-r.left)*d,(b.top+b.height/2+40-r.top)*d,150,[color,'#ff6fa0',color,'#16205e'],13,d);go();},
+    finale(){const d=fit();LINE.forEach((c,i)=>setTimeout(()=>{add(cv.width*(.15+i*.175),cv.height*.55,70,[c,'#ff6fa0'],18,d);go();},i*90));}
+  };
+})();
 function stampNext(){
   const st=todayStops(),i=nextIdx();if(i<0)return;const s=st[i];
   const btn=$('stampBtn');btn.disabled=true;
   const mark=$('stampMark');mark.classList.remove('go');void mark.offsetWidth;mark.classList.add('go');
+  setTimeout(()=>INK.burst(btn,LINE[todayDay-1]),120);
   if(navigator.vibrate)try{navigator.vibrate(20)}catch(e){}
   setTimeout(()=>{$('ticket').classList.add('tear');mark.style.transition='opacity .4s';mark.style.opacity='0';},650);
   setTimeout(()=>{
@@ -490,7 +522,7 @@ function stampNext(){
     $('train').style.left=stationX(ni<0?n-1:ni,n)+'%';
     $('lu').innerHTML=luHTML();const li=$('lu-'+s.id);li&&li.classList.add('pop');wireLu();
     $('doneMeta').textContent=`${st.filter(x=>isStamped(x.id)).length} of ${n} stamped`;
-    if(ni<0){flipTo('今日完成');setTimeout(renderToday,900);toast('Every station stamped today!');return;}
+    if(ni<0){INK.finale();flipTo('今日完成');setTimeout(renderToday,900);toast('Every station stamped today!');return;}
     const nx=st[ni],it=item(nx);flipTo(flapTxt(it));
     setTimeout(()=>{const tw=$('tw');$('ticket').remove();tw.insertAdjacentHTML('beforeend',ticketHTML(nx,ni,it,origin()));
       mark.classList.remove('go');mark.style.opacity='';mark.style.transition='';mark.innerHTML=`打卡<br>${todayDay}·${ni+1}`;
