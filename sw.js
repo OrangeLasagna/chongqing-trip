@@ -1,7 +1,7 @@
 // Offline support: app files and trip data load fresh when online, the cached copy when offline.
 // Bump CACHE on every release so phones pick up the new version.
-const CACHE='cq-trip-v7';
-const CORE=['./','index.html','places.json','itinerary.json','t2s.json','districts.json','rivers.json','echarts.min.js','trio.png','manifest.webmanifest',
+const CACHE='cq-trip-v8';
+const CORE=['./','index.html','places.json','itinerary.json','t2s.json','districts.json','rivers.json','echarts.min.js','trio.png','manifest.webmanifest','photos/area-bars.jpg','photos/area-ciqikou.jpg','photos/area-eling.jpg','photos/area-guanyinqiao.jpg','photos/area-jiefangbei.jpg','photos/area-nanan.jpg','photos/cover-d1.jpg','photos/cover-d2.jpg','photos/cover-d3.jpg','photos/cover-d4.jpg','photos/cover-d5.jpg','photos/crave-bars.jpg','photos/crave-dessert.jpg','photos/crave-hotpot.jpg','photos/crave-nature.jpg','photos/crave-night.jpg','photos/crave-noodles.jpg','photos/crave-restaurant.jpg','photos/crave-shopping.jpg','photos/crave-sights.jpg','photos/crave-snacks.jpg','photos/crave-temple.jpg',
   'icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon.png',
   'fonts/overpass-latin-400.woff2','fonts/overpass-latin-700.woff2','fonts/overpass-latin-800.woff2','fonts/overpass-latin-900.woff2',
   'fonts/bagel-fat-one-latin.woff2','fonts/zcool-kuaile-stamp.woff2','fonts/zcool-kuaile-latin.woff2'];

@@ -288,6 +288,71 @@ button{cursor:pointer}
 .tabs button[aria-selected=true]{color:var(--ink)}
 .tabs button[aria-selected=true] svg{stroke-width:2.6;color:#cf2b22}
 </style>
+<style>
+/* ---------- Explore: photo craving cards + craving takeover ---------- */
+.cv{background:linear-gradient(180deg,rgba(0,0,0,.05) 15%,var(--c) 80%),var(--ph,none) center/cover,var(--c)}
+.cv>svg{box-sizing:content-box;padding:5px;border-radius:50%;background:var(--c)}
+.cv b,.cv span{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.acard{flex:none;width:124px;height:86px;padding:8px 9px;border-radius:14px;border:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;color:#fff;
+  background:linear-gradient(180deg,rgba(22,32,94,0) 25%,rgba(22,32,94,.9)),var(--ph) center/cover,var(--ink);font:800 13px/1.15 var(--sign)}
+.acard small{font:700 12px var(--sign);opacity:.9}
+.acard[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--ink)}
+.cto{position:absolute;left:0;right:0;top:0;bottom:82px;z-index:8;overflow:hidden;color:#fff}
+.cto .lay{position:absolute;inset:0;background:var(--c);clip-path:circle(0 at var(--x) var(--y));transition:clip-path .65s cubic-bezier(.6,0,.2,1)}
+.cto .lay.go{clip-path:circle(150% at var(--x) var(--y))}
+.cto .lay::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1.4px,transparent 1.6px);background-size:12px 12px}
+.cto .en{position:absolute;left:66px;top:calc(env(safe-area-inset-top) + 24px);font:900 13px var(--sign);letter-spacing:.07em;text-transform:uppercase}
+.cto .word{position:absolute;left:-4px;top:calc(env(safe-area-inset-top) + 62px);color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.9);font:900 var(--fs)/0.95 var(--zh);white-space:nowrap;opacity:0;transform:translateX(-30px);transition:transform .6s cubic-bezier(.2,.8,.2,1) .12s,opacity .4s .12s}
+.cto .word.in{opacity:1;transform:none}
+.cto .dish{position:absolute;left:calc(50% - 116px);top:calc(env(safe-area-inset-top) + 150px);width:176px;height:176px;border-radius:50%;background:var(--ph) center/cover;box-shadow:0 0 0 5px #fff,0 18px 40px rgba(0,0,0,.3);opacity:0;transform:scale(.2) rotate(-40deg);transition:transform .7s cubic-bezier(.3,1.5,.4,1) .18s,opacity .3s .18s}
+.cto .dish.in{opacity:1;transform:none}
+.cto .bit{position:absolute;left:calc(50% - 45px);top:calc(env(safe-area-inset-top) + 221px);width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;opacity:0}
+.cto .bit svg{width:20px;height:20px;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cto .bit.go{animation:ctoBurst .9s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes ctoBurst{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r))}}
+.cto .x{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);display:grid;place-items:center}
+.cto .x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.cto .pick{position:absolute;right:8px;top:calc(env(safe-area-inset-top) + 10px);bottom:250px;z-index:3;display:flex;flex-direction:column;gap:6px;overflow-y:auto;scrollbar-width:none;padding:4px}
+.cto .pick::-webkit-scrollbar{display:none}
+.cto .pick button{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid #fff;padding:0;background:var(--ph) center/cover;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.cto .pick button[aria-current=true]{border-color:var(--pink);transform:scale(1.1)}
+.cto .lst{position:absolute;left:0;right:0;bottom:0;z-index:2;background:#fff;color:var(--ink);border-radius:22px 22px 0 0;padding:14px 16px 14px;box-shadow:0 -2.5px 0 var(--ink);transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1) .3s}
+.cto .lst.up{transform:none}
+.cto .lst h3{margin:0;font:900 13px var(--sign);text-transform:uppercase;letter-spacing:.05em}
+.cto .lst .cap2{margin:2px 0 4px;font:700 12px var(--sign);color:var(--ink2)}
+.cto .lst .r{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:4px 0;border:0;border-bottom:2px dotted var(--rule);background:none;text-align:left}
+.cto .lst .r b{font:900 16px/1.2 var(--zh)}
+.cto .lst .r small{display:block;font:700 12px var(--sign);color:var(--ink2)}
+.cto .lst .r em{font:800 13px var(--sign);font-style:normal;white-space:nowrap}
+.cto .lst .all{width:100%;margin-top:10px}
+
+/* ---------- Plan: ride the line ---------- */
+#vPlan{--sky:#fff;background-color:var(--sky);background-image:radial-gradient(color-mix(in srgb,var(--line) 16%,transparent) 1.2px,transparent 1.5px);background-size:14px 14px;transition:background-color .6s}
+#vPlan .days{position:relative;z-index:2}
+.p-cover{position:relative;margin:14px 18px 0;height:148px;border-radius:18px;overflow:hidden;background:var(--ph) center/cover,var(--line);box-shadow:inset 0 0 0 2.5px var(--ink),4px 4px 0 var(--line);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 14px}
+.p-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,20,64,0) 30%,rgba(13,20,64,.82));border-radius:inherit}
+.p-cover h1{position:relative;margin:0;font:400 34px/1 var(--fat)}
+.p-cover div{position:relative;font:900 16px var(--zh)}
+.ridebar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:8px 18px;background:color-mix(in srgb,var(--sky) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 0 color-mix(in srgb,var(--line) 25%,transparent);transition:background-color .6s}
+.ridebar .rp{flex:1;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.ridebar .rp b{display:block;font:900 15px/1.15 var(--sign);text-transform:uppercase;letter-spacing:.04em;transition:transform .3s,opacity .3s}
+.ridebar .rp b.roll{transform:translateY(-10px);opacity:0}
+.ridebar .rp .wx{color:var(--ink)}
+.ridebar .rn{text-align:right;line-height:1}
+.ridebar .rn span{font:400 34px/1 var(--fat);color:var(--line);display:inline-block;transition:transform .2s}
+.ridebar .rn span.tick{transform:translateY(-4px) scale(1.12)}
+.ridebar .rn small{font:400 16px var(--fat);color:var(--ink2)}
+.ridebar .rn em{display:block;font:800 11px var(--sign);font-style:normal;color:var(--ink2);margin-top:3px;white-space:nowrap}
+.tlw{position:relative}
+.tl::before{background:color-mix(in srgb,var(--line) 30%,#fff)}
+.ridefill{position:absolute;left:31px;top:18px;width:10px;height:0;border-radius:5px;background:var(--line);pointer-events:none}
+.ridetrain{position:absolute;left:24px;top:0;width:24px;height:40px;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(22,32,94,.3))}
+.podh{background:#fff;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--line) 30%,#fff)}
+.st{box-shadow:0 1px 0 color-mix(in srgb,var(--line) 18%,transparent)}
+.st.cur{box-shadow:inset 0 0 0 2.5px var(--ink),3px 3px 0 var(--pink)}
+.st.cur .sd{transform:scale(1.15)}
+.note2{position:relative}
+</style>
 <nav class="tabs" role="tablist" aria-label="Sections">
   <button role="tab" data-v="vToday" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
   <button role="tab" data-v="vMap" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Map</button>
@@ -339,6 +404,8 @@ const CAT={'Hotpot':['Hotpot','火锅','#cf2b22','M4 11h16v2.5A6.5 6.5 0 0 1 13.
  'Transport':['Airport','机场','#16205e','M12 3c.7 0 1.2.6 1.2 1.3V9l7 4.2v1.8l-7-2.1V17l1.7 1.3V20L12 19.2 9.1 20v-1.7l1.7-1.3v-4.1l-7 2.1v-1.8l7-4.2V4.3C10.8 3.6 11.3 3 12 3z'],
  'Find ownself':['Find ownself','自己找','#5b6080','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16'],hotel:['Hotel','酒店','#16205e','M4 11 12 4l8 7v9h-5v-6H9v6H4z']};
 const CRAVE=['Hotpot','Noodles & breakfast','Restaurant','Snacks & gifts','Dessert & drinks','Bars','Sightseeing','Night view','Shopping','Temple','Nature'];
+const CPH={'Hotpot':'hotpot','Noodles & breakfast':'noodles','Restaurant':'restaurant','Snacks & gifts':'snacks','Dessert & drinks':'dessert','Bars':'bars','Sightseeing':'sights','Night view':'night','Shopping':'shopping','Temple':'temple','Nature':'nature'};
+const cph=c=>`url(photos/crave-${CPH[c]}.jpg)`;
 const FOOD=['Hotpot','Noodles & breakfast','Restaurant','Snacks & gifts','Dessert & drinks'];
 const LINE=['#cf2b22','#2b3fa8','#1d7f47','#f0a800','#7a55c7'], LINE_INK=['#fff','#fff','#fff','#16205e','#fff'];
 const DAYS=[{d:'Wed 24 Feb',zh:'到站·解放碑线',en:'Arrive & Jiefangbei'},{d:'Thu 25 Feb',zh:'老街与江线',en:'Old lanes & the river'},{d:'Fri 26 Feb',zh:'李子坝·观音桥线',en:'Liziba & Guanyinqiao'},{d:'Sat 27 Feb',zh:'磁器口·博物馆线',en:'Ciqikou & museums'},{d:'Sun 28 Feb',zh:'最后一口线',en:'Last bites & fly home'}];
@@ -689,6 +756,7 @@ const AREAS=[['Jiefangbei & Yuzhong',i=>/Jiefangbei|Linjiangmen|Hongyadong|Jiaoc
  ['Jiangbei bars & 紫薇路',i=>/紫薇路|洋河北路|Jiangbeizui|春森路|塔坪|建兴路|黄龙路|Lumine/.test(i.area)||/^Jiangbei$/.test(i.area)],
  ['Ciqikou & Shapingba',i=>/Ciqikou|Shapingba|三峡广场/.test(i.area)&&i.km<20],
  ['Further out',i=>i.km>=8]];
+const APH=['area-jiefangbei','area-eling','area-nanan','area-guanyinqiao','area-bars','area-ciqikou','crave-nature'];
 const areaOf=i=>{if(!i.area)return null;for(const [n,f] of AREAS)if(f(i))return n;return null;};
 /* search folds traditional to simplified (話梅 = 话梅) and ignores case, spaces and full-width letters */
 let T2S=null;
@@ -728,9 +796,9 @@ function renderExplore(){
    <div class="sec">
     <div style="margin-top:12px">${XS.from==='auto'?originCap(o):XS.from==='next'?`<p class="cap"><span>Measured from <b>${esc(o.name)}</b>, the next station on today's line.</span></p>`:'<p class="cap"><span>Measured from <b>the hotel</b>, like the km column in the spreadsheet.</span></p>'}</div>
     <div class="sec-h"><h2>What are you craving?</h2>${XS.cats.size?'<button class="chip" id="xClr" style="min-height:32px">Clear</button>':''}</div>
-    <div class="crave">${CRAVE.map(c=>`<button class="cv ${XS.cats.size?'dim':''}" data-cat="${c}" aria-pressed="${XS.cats.has(c)}" style="--c:${CAT[c][2]}">${icon(c,'')}<b>${CAT[c][1]}</b><span>${CAT[c][0]} · ${counts[c]||0}</span></button>`).join('')}</div>
+    <div class="crave">${CRAVE.map(c=>`<button class="cv ${XS.cats.size?'dim':''}" data-cat="${c}" aria-pressed="${XS.cats.has(c)}" style="--c:${CAT[c][2]};--ph:${cph(c)}">${icon(c,'')}<b>${CAT[c][1]}</b><span>${CAT[c][0]} · ${counts[c]||0}</span></button>`).join('')}</div>
     <div class="sec-h"><h2>By area</h2></div>
-    <div class="areas">${AREAS.map(([n])=>`<button class="chip" data-area="${esc(n)}" aria-pressed="${XS.area===n}">${esc(n)}<small>${acounts[n]||0}</small></button>`).join('')}</div>
+    <div class="areas">${AREAS.map(([n],k)=>`<button class="acard" data-area="${esc(n)}" aria-pressed="${XS.area===n}" style="--ph:url(photos/${APH[k]}.jpg)">${esc(n)}<small>${acounts[n]||0} places</small></button>`).join('')}</div>
     <div class="sec-h"><h2>Filters</h2></div>
     <div class="filters">${fchip('want',`♡ Want to go · ${ST.want.length}`)}${fchip('r45','★ 4.5+')}${fchip('cheap','¥ up to 50')}${fchip('mid','¥ 50–150')}${fchip('notdone','Not stamped yet')}${fchip('notplan','Not in the plan')}</div>
     <div class="sec-h"><h2 id="xCount">${res.length} place${res.length===1?'':'s'}</h2><div class="seg" role="group" aria-label="Sort"><button data-sort="near" aria-pressed="${XS.sort==='near'}">Nearest</button><button data-sort="top" aria-pressed="${XS.sort==='top'}">Top rated</button></div></div>
@@ -743,7 +811,7 @@ function renderExplore(){
   const v=$('vExplore');
   const qi=$('xq');qi.oninput=()=>{XS.q=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{const pos=qi.selectionStart;keepScroll(renderExplore);const nq=$('xq');nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}},250);};
   $('xFrom').onchange=e=>{XS.from=e.target.value;keepScroll(renderExplore);};
-  v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const c=b.dataset.cat;XS.cats.has(c)?XS.cats.delete(c):XS.cats.add(c);keepScroll(renderExplore);});
+  v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const c=b.dataset.cat;if(XS.cats.has(c)){XS.cats.delete(c);keepScroll(renderExplore);}else openCrave(c,b);});
   $('xShowAll')&&($('xShowAll').onclick=()=>{XS.f.clear();XS.area=null;keepScroll(renderExplore);});
   $('xClr')&&($('xClr').onclick=()=>{XS.cats.clear();keepScroll(renderExplore);});
   v.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{XS.area=XS.area===b.dataset.area?null:b.dataset.area;keepScroll(renderExplore);});
@@ -751,6 +819,36 @@ function renderExplore(){
   v.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{XS.sort=b.dataset.sort;keepScroll(renderExplore);});
   v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(b.classList.contains('in')){toast('Already in the plan');return;}openAdd(+b.dataset.add,()=>keepScroll(renderExplore));});
   wireOpen(v);wireGPS(v,renderExplore);
+}
+/* craving takeover: tap a craving and it floods the screen with its colour, then shows the closest few */
+const CTO={el:null,c:null};
+function closeCrave(){if(CTO.el){CTO.el.remove();CTO.el=null;document.removeEventListener('keydown',craveKey);}}
+function craveKey(e){if(e.key==='Escape')closeCrave();}
+function openCrave(c,from){
+  const ph=$('phone'),r=ph.getBoundingClientRect(),b=from?from.getBoundingClientRect():null;
+  const x=b?(b.left+b.width/2-r.left)+'px':'50%',y=b?(b.top+b.height/2-r.top)+'px':'40%';
+  if(!CTO.el){CTO.el=document.createElement('div');CTO.el.className='cto';CTO.el.setAttribute('role','dialog');CTO.el.setAttribute('aria-modal','true');
+    CTO.el.innerHTML=`<button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="pick" role="group" aria-label="Other cravings"></div>`;
+    ph.appendChild(CTO.el);CTO.el.querySelector('.x').onclick=closeCrave;document.addEventListener('keydown',craveKey);
+    const pk=CTO.el.querySelector('.pick');pk.innerHTML=CRAVE.map(k=>`<button data-k="${k}" style="--ph:${cph(k)}" aria-label="${CAT[k][0]}"></button>`).join('');
+    pk.querySelectorAll('button').forEach(bt=>bt.onclick=()=>openCrave(bt.dataset.k,bt));}
+  CTO.c=c;CTO.el.querySelectorAll('.pick button').forEach(bt=>bt.setAttribute('aria-current',bt.dataset.k===c));
+  CTO.el.setAttribute('aria-label',CAT[c][0]);
+  const o=xOrigin(),all=P.items.filter(i=>i.cat===c&&i.lat!=null).map(i=>({i,k:hav(o,i)})).sort((a,b)=>a.k-b.k);
+  const zhw=CAT[c][1].replace('·',''),fs=Math.min(104,Math.floor(300/zhw.length));
+  const bits=['star',c,'star',c,'star',c,'star',c].map((n,j)=>{const a=(j/8)*Math.PI*2+.3,d=100+(j%3)*20;
+    return `<i class="bit" style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d*.8)}px;--r:${(j*47%90)-45}deg"><svg viewBox="0 0 24 24"><path d="${n==='star'?'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z':CAT[n][3]}"/></svg></i>`;}).join('');
+  const lay=document.createElement('div');lay.className='lay';lay.style.cssText=`--c:${CAT[c][2]};--ph:${cph(c)};--x:${x};--y:${y};--fs:${fs}px`;
+  lay.innerHTML=`<div class="en">${CAT[c][0]} · ${all.length} places</div><div class="word" aria-hidden="true">${zhw}</div><div class="dish"></div>${bits}
+    <div class="lst"><h3>Closest ${esc(CAT[c][0].toLowerCase())}</h3><p class="cap2">Measured from ${o.src==='gps'?'you (GPS)':esc(o.short)}</p>
+    ${all.slice(0,3).map(({i,k})=>`<button class="r" data-open="${i.row}"><span><b>${esc(zh(i.name))}</b><small>${i.rating?'★ '+i.rating.toFixed(1):'No rating yet'}${i.price?' · ¥'+i.price:''}${areaOf(i)?' · '+esc(areaOf(i)):''}</small></span><em>${fmtK(k)}</em></button>`).join('')}
+    <button class="btn pri all">See all ${all.length} on the list</button></div>`;
+  CTO.el.insertBefore(lay,CTO.el.querySelector('.x'));
+  lay.querySelectorAll('[data-open]').forEach(bt=>bt.onclick=()=>{const row=+bt.dataset.open;closeCrave();openPlace(row);});
+  lay.querySelector('.all').onclick=()=>{XS.cats=new Set([c]);closeCrave();renderExplore();const h=$('xCount');h&&h.scrollIntoView({block:'start'});};
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{lay.classList.add('go');setTimeout(()=>{lay.querySelector('.word').classList.add('in');lay.querySelector('.dish').classList.add('in');lay.querySelector('.lst').classList.add('up');lay.querySelectorAll('.bit').forEach(e=>e.classList.add('go'));},120);}));
+  setTimeout(()=>{CTO.el&&CTO.el.querySelectorAll('.lay').forEach(l=>{if(l!==lay)l.remove();});},800);
+  CTO.el.querySelector('.x').focus({preventScroll:true});
 }
 function keepScroll(fn){const v=document.querySelector('.view:not([hidden])'),y=v?v.scrollTop:0;fn();const v2=document.querySelector('.view:not([hidden])');if(v2)v2.scrollTop=y;}
 
@@ -805,17 +903,42 @@ function renderPlan(anim){
   });
   if(fl&&fl.at==='end')h+=`<li class="flight">${icon('Transport','')}<span>${fl.t}</span></li>`;
   $('vPlan').innerHTML=`<div class="days" role="group" aria-label="Day">${DAYS.map((p,i)=>`<button data-day="${i+1}" style="--lc:${LINE[i]};--li:${LINE_INK[i]}" aria-pressed="${i+1===day}"><i>${i+1}</i>${p.d.slice(0,6)}</button>`).join('')}</div>
-    <h1 class="p-title">Day ${day} line</h1><div class="p-sub">${d.zh} · ${d.en}</div>
+    <div class="p-cover" style="--ph:url(photos/cover-d${day}.jpg)"><h1>Day ${day} line</h1><div>${d.zh} · ${d.en}</div></div>
+    <div class="ridebar" id="ride" aria-live="polite"><div class="rp"><b id="rPod"></b><span id="rWx"></span></div><div class="rn"><span id="rN">00</span><small>/${String(st.length).padStart(2,'0')}</small><em id="rDone"></em></div></div>
     <div class="wxcap">${esc(wxNote())}</div>
-    <ol class="tl ${anim?'cascade':''}" id="tl">${h}</ol>
+    <div class="tlw"><ol class="tl ${anim?'cascade':''}" id="tl">${h}</ol><i class="ridefill" id="rFill"></i>
+    <svg class="ridetrain" id="rTrain" viewBox="0 0 24 40" aria-hidden="true"><rect x="3" y="2" width="18" height="36" rx="7" fill="#ffd36b" stroke="#16205e" stroke-width="2.5"/><rect x="7" y="7" width="10" height="7" rx="2" fill="#16205e"/><rect x="7" y="17" width="10" height="7" rx="2" fill="#16205e"/><rect x="7" y="27" width="10" height="5" rx="2" fill="#16205e"/></svg></div>
     <p class="note2">Tap a stop to 打卡, undo a stamp or move it to another day. Drag ≡ to reorder; drop it under another part of the day to move it there.<br><br>
     Changes stay on this phone. The master plan is the Itinerary tab in the trip spreadsheet. <button id="reset">Reset to the spreadsheet's plan</button></p>`;
   if(anim)$('tl').querySelectorAll(':scope>*').forEach((e,i)=>e.style.animationDelay=(i*28)+'ms');
   $('vPlan').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=+b.dataset.day;renderPlan(true);});
   $('vPlan').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>openActions(day,b.dataset.act,()=>keepScroll(()=>renderPlan(false))));
   $('reset').onclick=()=>openSheet(`<h3 id="asH">Reset to the spreadsheet's plan?</h3><p>This undoes the moves and 打卡 stamps on this phone. Your Want to go list stays.</p><div class="grid"><button class="btn pri" id="rsYes">Reset</button><button class="btn out" data-close>Cancel</button></div>`,close=>{$('rsYes').onclick=()=>{const w=ST.want;ST=freshState();ST.want=w;save();close();renderPlan(true);toast('Back to the spreadsheet\'s plan');};});
-  wireDrag();
+  wireDrag();RIDE.pod=null;RIDE.n=-1;ride();
 }
+/* ride the line: as you scroll the day, the rail fills, the train rides down, and the bar shows the part of the day, its weather and the station you're at */
+const SKY={'Early morning':'#fdeedd','Morning':'#fff6d8','Afternoon':'#e4f0fd','Evening':'#ffe5d9','Night':'#e6e1f7'};
+const RIDE={pod:null,n:-1};
+function ride(){
+  const v=$('vPlan'),tl=$('tl');if(!tl||v.hidden)return;
+  const vr=v.getBoundingClientRect(),bar=$('ride'),line=Math.max(bar.getBoundingClientRect().bottom+40,vr.top+vr.height*.42);
+  const atEnd=v.scrollTop+v.clientHeight>=v.scrollHeight-4;
+  const tr=tl.getBoundingClientRect(),maxH=tr.height-16;
+  let fh=Math.max(0,Math.min(maxH,line-tr.top-8));if(atEnd)fh=maxH;
+  $('rFill').style.height=fh+'px';$('rTrain').style.top=Math.max(0,fh+18-20)+'px';
+  let pod=null,n=0,cur=null;const sts=[...tl.querySelectorAll(':scope>li')];
+  for(const el of sts){const r=el.getBoundingClientRect();if(!pod&&el.classList.contains('podh'))pod=el.dataset.pod;
+    if(atEnd||r.top<line){if(el.classList.contains('podh'))pod=el.dataset.pod;if(el.classList.contains('st')){n++;cur=el;}}}
+  if(!cur){cur=tl.querySelector(':scope>.st');n=cur?1:0;}
+  tl.querySelectorAll('.st.cur').forEach(e=>e!==cur&&e.classList.remove('cur'));cur&&cur.classList.add('cur');
+  if(n!==RIDE.n){const e=$('rN');e.textContent=String(n).padStart(2,'0');if(RIDE.n>=0){e.classList.add('tick');setTimeout(()=>e.classList.remove('tick'),180);}RIDE.n=n;}
+  pod=pod||'Morning';
+  if(pod!==RIDE.pod){const b=$('rPod'),first=RIDE.pod===null;RIDE.pod=pod;v.style.setProperty('--sky',SKY[pod]);
+    const w=wxFor(day,pod),put=()=>{b.textContent=`${PODZH[pod]} ${pod}`;$('rWx').innerHTML=`<span class="wx">${wxSvg(w.k)}${w.t}°${w.typical?' typical':''}${w.rain>=30?` · ${w.rain}% rain`:''}</span>`;b.classList.remove('roll');};
+    if(first)put();else{b.classList.add('roll');setTimeout(put,160);}}
+  const st=ST.plan[day-1],dn=st.filter(s=>isStamped(s.id)).length;$('rDone').textContent=`${dn} 打卡 · ${st.length} stops`;
+}
+$('vPlan').addEventListener('scroll',()=>{cancelAnimationFrame(RIDE.raf);RIDE.raf=requestAnimationFrame(ride);},{passive:true});
 /* drag to reorder: the stop follows your finger; the dividers decide its part of the day */
 function wireDrag(){
   const tl=$('tl');
@@ -882,6 +1005,7 @@ function openAdd(row,after){
 
 /* ---------- tabs ---------- */
 function show(v,keepBack){
+  closeCrave();
   ['vToday','vMap','vExplore','vPlace','vPlan'].forEach(x=>$(x).hidden=x!==v);
   const tabV=v==='vPlace'?back:v;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===tabV));
