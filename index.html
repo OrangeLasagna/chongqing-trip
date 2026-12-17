@@ -389,7 +389,7 @@ button{cursor:pointer}
 /* ---------- fly-in opening: once per trip day, before Today ---------- */
 .fly{position:absolute;inset:0;z-index:36;overflow:hidden;background:var(--ink);clip-path:circle(150% at 62% 55%);cursor:pointer}
 .fly.out{transition:clip-path .55s cubic-bezier(.6,0,.2,1);clip-path:circle(0 at 62% 55%)}
-.fly .sky{position:absolute;inset:0;background:var(--ph) 35% center/cover,var(--ink);transform-origin:62% 55%}
+.fly .sky{position:absolute;inset:0;background:var(--ph) center/cover,var(--ink);transform-origin:62% 55%}
 .fly .sky.go{transition:transform 1.4s cubic-bezier(.6,0,.25,1),filter 1.4s;transform:scale(3.2);filter:blur(1.5px) brightness(.7)}
 .fly .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,20,64,.55),rgba(13,20,64,0) 45%)}
 .fly .ttl{position:absolute;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 34px);color:#fff;font:400 42px/1.05 var(--fat);text-shadow:0 2px 10px rgba(0,0,0,.45);transition:opacity .4s}
@@ -687,21 +687,22 @@ function openRecap(d){
     setTimeout(()=>el.querySelector('.card').classList.add('up'),reduce?0:250+tks.length*130+250);}));
   el.querySelector('.rh button').focus({preventScroll:true});
 }
-/* fly-in opening: the first open of each trip day (and once before the trip) starts on the day's area photo,
+/* fly-in opening: every launch starts on a Chongqing photo (a different one each time),
    dives onto the next station, drops a pin and opens onto Today. About 2 seconds; tap to skip. Off with Reduce Motion. */
 function maybeFly(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10),onTrip=today>='2027-02-24'&&today<='2027-02-28',key=onTrip?today:'preview';
-  let seen=null;try{seen=localStorage.getItem('cq-fly');}catch(e){}
-  if(seen===key)return;try{localStorage.setItem('cq-fly',key);}catch(e){}
   playFly();
 }
+/* a different Chongqing photo on every launch, never the same one twice in a row */
+const OPEN=['hongyadong','cable','monorail','liziba','ciqikou','lanterns','skyline-day','skyline-night','train-night','neon','guanyinqiao','hongya-street','temple'];
+function pickOpen(){let last=null;try{last=localStorage.getItem('cq-fly-last');}catch(e){}
+  const pool=OPEN.filter(n=>n!==last),n=pool[Math.floor(Math.random()*pool.length)];try{localStorage.setItem('cq-fly-last',n);}catch(e){}return n;}
 function playFly(){
   const old=$('fly');old&&old.remove();
   const d=DAYS[todayDay-1],s=todayStops().find(x=>!isStamped(x.id)),h=new Date(Date.now()+8*3600e3).getUTCHours();
   const hi=h<11?'早安，重庆':h<17?'午安，重庆':'晚上好，重庆';
   const el=document.createElement('div');el.className='fly';el.id='fly';el.setAttribute('aria-hidden','true');
-  el.innerHTML=`<div class="sky" style="--ph:url(photos/cover-d${todayDay}.jpg)"></div>
+  el.innerHTML=`<div class="sky" style="--ph:url(photos/open-${pickOpen()}.jpg)"></div>
     <div class="ttl"><small>Day ${todayDay} · ${d.d}</small>${hi}<span>${d.zh}</span></div>
     <svg class="pin" viewBox="0 0 44 58"><path d="M22 56s20-18 20-33A20 20 0 0 0 2 23c0 15 20 33 20 33z" fill="${LINE[todayDay-1]}" stroke="#fff" stroke-width="3"/><circle cx="22" cy="22" r="8" fill="#fff"/></svg>
     ${s?`<span class="lab">下一站 · ${esc(label(item(s)))}</span>`:'<span class="lab">今日全部打卡 ✓</span>'}
