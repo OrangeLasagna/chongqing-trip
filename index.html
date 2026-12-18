@@ -290,6 +290,9 @@ button{cursor:pointer}
 </style>
 <style>
 /* ---------- Explore: photo craving cards + craving takeover ---------- */
+button,a,select,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cv,.acard{transition:transform .12s,opacity .2s}
+.cv:active,.acard:active{transform:scale(.95)}
 .cv{background:linear-gradient(180deg,rgba(0,0,0,.05) 15%,var(--c) 80%),var(--ph,none) center/cover,var(--c)}
 .cv>svg{box-sizing:content-box;padding:5px;border-radius:50%;background:var(--c)}
 .cv b,.cv span{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.25)}
@@ -388,7 +391,7 @@ button{cursor:pointer}
 <style>
 /* ---------- fly-in opening: once per trip day, before Today ---------- */
 .fly{position:absolute;inset:0;z-index:36;overflow:hidden;background:var(--ink);clip-path:circle(150% at 62% 55%);cursor:pointer}
-.fly.out{transition:clip-path .55s cubic-bezier(.6,0,.2,1);clip-path:circle(0 at 62% 55%)}
+.fly.out{transition:clip-path .55s cubic-bezier(.6,0,.2,1);clip-path:circle(0 at 62% 55%);pointer-events:none}
 .fly .sky{position:absolute;inset:0;background:var(--ph) center/cover,var(--ink);transform-origin:62% 55%}
 .fly .sky.go{transition:transform 1.4s cubic-bezier(.6,0,.25,1),filter 1.4s;transform:scale(3.2);filter:blur(1.5px) brightness(.7)}
 .fly .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,20,64,.55),rgba(13,20,64,0) 45%)}
@@ -916,7 +919,7 @@ function renderExplore(){
   const v=$('vExplore');
   const qi=$('xq');qi.oninput=()=>{XS.q=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{const pos=qi.selectionStart;keepScroll(renderExplore);const nq=$('xq');nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}},250);};
   $('xFrom').onchange=e=>{XS.from=e.target.value;keepScroll(renderExplore);};
-  v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const c=b.dataset.cat;if(XS.cats.has(c)){XS.cats.delete(c);keepScroll(renderExplore);}else openCrave(c,b);});
+  v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>openCrave(b.dataset.cat,b));
   $('xShowAll')&&($('xShowAll').onclick=()=>{XS.f.clear();XS.area=null;keepScroll(renderExplore);});
   $('xClr')&&($('xClr').onclick=()=>{XS.cats.clear();keepScroll(renderExplore);});
   v.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{XS.area=XS.area===b.dataset.area?null:b.dataset.area;keepScroll(renderExplore);});
@@ -947,12 +950,13 @@ function openCrave(c,from){
   lay.innerHTML=`<div class="en">${CAT[c][0]} · ${all.length} places</div><div class="word" aria-hidden="true">${zhw}</div><div class="dish"></div>${bits}
     <div class="lst"><h3>Closest ${esc(CAT[c][0].toLowerCase())}</h3><p class="cap2">Measured from ${o.src==='gps'?'you (GPS)':esc(o.short)}</p>
     ${all.slice(0,3).map(({i,k})=>`<button class="r" data-open="${i.row}"><span><b>${esc(zh(i.name))}</b><small>${i.rating?'★ '+i.rating.toFixed(1):'No rating yet'}${i.price?' · ¥'+i.price:''}${areaOf(i)?' · '+esc(areaOf(i)):''}</small></span><em>${fmtK(k)}</em></button>`).join('')}
-    <button class="btn pri all">See all ${all.length} on the list</button></div>`;
+    <button class="btn pri all">${XS.cats.size===1&&XS.cats.has(c)?'Back to the list':'See all '+all.length+' on the list'}</button></div>`;
+  const olds=[...CTO.el.querySelectorAll('.lay')];olds.slice(0,-2).forEach(l=>l.remove());
   CTO.el.insertBefore(lay,CTO.el.querySelector('.x'));
   lay.querySelectorAll('[data-open]').forEach(bt=>bt.onclick=()=>{const row=+bt.dataset.open;closeCrave();openPlace(row);});
   lay.querySelector('.all').onclick=()=>{XS.cats=new Set([c]);closeCrave();renderExplore();const h=$('xCount');h&&h.scrollIntoView({block:'start'});};
   requestAnimationFrame(()=>requestAnimationFrame(()=>{lay.classList.add('go');setTimeout(()=>{lay.querySelector('.word').classList.add('in');lay.querySelector('.dish').classList.add('in');lay.querySelector('.lst').classList.add('up');lay.querySelectorAll('.bit').forEach(e=>e.classList.add('go'));},120);}));
-  setTimeout(()=>{CTO.el&&CTO.el.querySelectorAll('.lay').forEach(l=>{if(l!==lay)l.remove();});},800);
+  setTimeout(()=>olds.forEach(l=>l.remove()),800);
   CTO.el.querySelector('.x').focus({preventScroll:true});
 }
 function keepScroll(fn){const v=document.querySelector('.view:not([hidden])'),y=v?v.scrollTop:0;fn();const v2=document.querySelector('.view:not([hidden])');if(v2)v2.scrollTop=y;}
