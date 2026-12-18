@@ -179,6 +179,11 @@ button{cursor:pointer}
 /* EXPLORE */
 .x-head{padding:16px 18px 0}
 .x-head h1{margin:0;font:400 38px/1 var(--fat)}
+.allbtn{display:flex;align-items:center;gap:10px;width:calc(100% - 36px);min-height:48px;margin:12px 18px 0;padding:0 16px;border:0;border-radius:14px;background:var(--ink);color:#fff;text-align:left;box-shadow:3px 3px 0 var(--pink)}
+.allbtn b{font:900 17px var(--zh)}
+.allbtn span{flex:1;font:800 14px var(--sign)}
+.allbtn i{font-style:normal;font:900 18px var(--sign)}
+.allbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--pink)}
 .x-head p{margin:4px 0 0;font:700 14px var(--sign);color:var(--ink2)}
 .x-search{display:flex;align-items:center;gap:10px;height:50px;margin:14px 18px 0;padding:0 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--ink),4px 4px 0 var(--pink)}
 .x-search input{flex:1;border:0;outline:0;background:none;font-size:16px;color:var(--ink)}
@@ -885,7 +890,7 @@ function renderExplore(){
   const base=P.items.filter(i=>i.lat!=null&&i.cat!=='Transport');
   const counts={};base.forEach(i=>counts[i.cat]=(counts[i.cat]||0)+1);
   const acounts={};base.forEach(i=>{const a=areaOf(i);if(a)acounts[a]=(acounts[a]||0)+1;});
-  const q=fold(XS.q);
+  const q=fold(XS.q),filtered=!!(XS.q||XS.cats.size||XS.area||XS.f.size);
   let res=base.filter(i=>(!XS.cats.size||XS.cats.has(i.cat))&&(!XS.area||areaOf(i)===XS.area)
     &&(!q||hay(i).includes(q))
     &&(!XS.f.has('r45')||(i.rating||0)>=4.5)&&(!XS.f.has('cheap')||(i.price!=null&&i.price<=50))&&(!XS.f.has('mid')||(i.price!=null&&i.price>50&&i.price<=150))
@@ -902,9 +907,10 @@ function renderExplore(){
   const sel=`<select id="xFrom" aria-label="Measure distances from"><option value="auto" ${XS.from==='auto'?'selected':''}>${esc(meLbl)}</option><option value="next" ${XS.from==='next'?'selected':''}>Today's next station</option><option value="hotel" ${XS.from==='hotel'?'selected':''}>The hotel</option></select>`;
   const fchip=(k,t)=>`<button class="chip" data-f="${k}" aria-pressed="${XS.f.has(k)}">${t}</button>`;
   $('vExplore').innerHTML=`
-   <div class="x-head"><h1>Explore</h1><p>探索 · your 147 wishlist places</p></div>
+   <div class="x-head"><h1>Explore</h1><p>探索 · your ${base.length} wishlist places</p></div>
    <label class="x-search"><svg class="ic" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16"/></svg><input id="xq" type="search" placeholder="Search a dish, place or area" value="${esc(XS.q)}" aria-label="Search places"></label>
    <div class="x-from"><span>Distances from</span>${sel}</div>
+   <button class="allbtn" id="xAll"><b lang="zh-CN">全部</b><span>${filtered?`See all ${base.length} places · clear filters`:`See all ${base.length} places`}</span><i aria-hidden="true">→</i></button>
    <div class="sec">
     <div style="margin-top:12px">${XS.from==='auto'?originCap(o):XS.from==='next'?`<p class="cap"><span>Measured from <b>${esc(o.name)}</b>, the next station on today's line.</span></p>`:'<p class="cap"><span>Measured from <b>the hotel</b>, like the km column in the spreadsheet.</span></p>'}</div>
     <div class="sec-h"><h2>What are you craving?</h2>${XS.cats.size?'<button class="chip" id="xClr" style="min-height:32px">Clear</button>':''}</div>
@@ -913,14 +919,15 @@ function renderExplore(){
     <div class="areas">${AREAS.map(([n],k)=>`<button class="acard" data-area="${esc(n)}" aria-pressed="${XS.area===n}" style="--ph:url(photos/${APH[k]}.jpg)" aria-label="${esc(n)}, ${AZH[n]||''}, ${acounts[n]||0} places"><b lang="zh-CN">${AZH[n]||esc(n)}</b><span>${esc(n.replace(/\s*&?\s*[\u4e00-\u9fff].*$/,''))}</span><small>${acounts[n]||0} places</small></button>`).join('')}</div>
     <div class="sec-h"><h2>Filters</h2></div>
     <div class="filters">${fchip('want',`♡ Want to go · ${ST.want.length}`)}${fchip('r45','★ 4.5+')}${fchip('cheap','¥ up to 50')}${fchip('mid','¥ 50–150')}${fchip('notdone','Not stamped yet')}${fchip('notplan','Not in the plan')}</div>
-    <div class="sec-h"><h2 id="xCount">${res.length} place${res.length===1?'':'s'}</h2><div class="seg" role="group" aria-label="Sort"><button data-sort="near" aria-pressed="${XS.sort==='near'}">Nearest</button><button data-sort="top" aria-pressed="${XS.sort==='top'}">Top rated</button></div></div>
+    <div class="sec-h"><h2 id="xCount">${filtered?`${res.length} of ${base.length} places`:`All ${base.length} places`}</h2><div class="seg" role="group" aria-label="Sort"><button data-sort="near" aria-pressed="${XS.sort==='near'}">Nearest</button><button data-sort="top" aria-pressed="${XS.sort==='top'}">Top rated</button></div></div>
     ${hiddenN&&why.length?`<p class="cap" id="xHidden"><span><b>${hiddenN} more place${hiddenN===1?'':'s'}</b> ${q||XS.cats.size?(hiddenN===1?'matches but is':'match but are'):(hiddenN===1?'is':'are')} hidden by ${why.map(esc).join(', ')}.${noData} <button id="xShowAll">Show them</button></span></p>`:''}
-    <div class="res">${res.slice(0,40).map(({i,k})=>`<div class="row" style="--c:${CAT[i.cat][2]}"><span class="ri">${icon(i.cat)}</span>
+    <div class="res">${res.map(({i,k})=>`<div class="row" style="--c:${CAT[i.cat][2]}"><span class="ri">${icon(i.cat)}</span>
       <button data-open="${i.row}"><b>${esc(zh(i.name))}${ST.want.includes(i.row)?' <span aria-label="on your Want to go list" style="color:#c42a6c">♥</span>':''}</b><span class="s">${CAT[i.cat][0]}${i.rating?' · ★ '+i.rating.toFixed(1):''}${i.price?' · ¥'+i.price:''}${areaOf(i)?' · '+esc(areaOf(i)):''}</span></button>
       <em>${fmtK(k)}</em><button class="addb ${inPlan.has(i.row)?'in':''}" data-add="${i.row}" aria-label="${inPlan.has(i.row)?'Already in the plan':'Add '+esc(zh(i.name))+' to a day'}">${inPlan.has(i.row)?'✓':'+'}</button></div>`).join('')||'<p class="empty">No places match. Try fewer filters.</p>'}
-      ${res.length>40?`<p class="empty">Showing the 40 ${XS.sort==='near'?'nearest':'top rated'}. Pick a craving or an area to narrow it down.</p>`:''}</div>
+</div>
     <div style="height:24px"></div></div>`;
   const v=$('vExplore');
+  $('xAll').onclick=()=>{XS.q='';XS.cats.clear();XS.area=null;XS.f.clear();renderExplore();const h=$('xCount');h&&h.scrollIntoView({block:'start',behavior:'smooth'});};
   const qi=$('xq');qi.oninput=()=>{XS.q=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{const pos=qi.selectionStart;keepScroll(renderExplore);const nq=$('xq');nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}},250);};
   $('xFrom').onchange=e=>{XS.from=e.target.value;keepScroll(renderExplore);};
   v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>openCrave(b.dataset.cat,b));
