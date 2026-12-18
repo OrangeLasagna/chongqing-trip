@@ -140,8 +140,8 @@ button{cursor:pointer}
 .near{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .nc{display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:14px;background:var(--tint);border:0;text-align:left;min-height:92px}
 .nc .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
-.nc b{font:900 15px/1.2 var(--zh);overflow-wrap:anywhere}
-.nc span{font:700 12px var(--sign);color:var(--ink2)}
+.nc b{font:900 15px/1.2 var(--zh);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nc span{margin-top:auto;font:700 12px var(--sign);color:var(--ink2)}
 </style>
 <section class="view" id="vToday" aria-label="Today"></section>
 
@@ -296,9 +296,12 @@ button,a,select,label{touch-action:manipulation;-webkit-tap-highlight-color:tran
 .cv{background:linear-gradient(180deg,rgba(0,0,0,.05) 15%,var(--c) 80%),var(--ph,none) center/cover,var(--c)}
 .cv>svg{box-sizing:content-box;padding:5px;border-radius:50%;background:var(--c)}
 .cv b,.cv span{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.25)}
-.acard{flex:none;width:124px;height:86px;padding:8px 9px;border-radius:14px;border:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;color:#fff;
+.acard{flex:none;width:132px;min-height:92px;gap:1px;padding:8px 9px;border-radius:14px;border:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;color:#fff;
   background:linear-gradient(180deg,rgba(22,32,94,0) 25%,rgba(22,32,94,.9)),var(--ph) center/cover,var(--ink);font:800 13px/1.15 var(--sign)}
-.acard small{font:700 12px var(--sign);opacity:.9}
+.acard b,.acard span,.acard small{text-shadow:0 1px 3px rgba(13,20,64,.7)}
+.acard b{font:900 15px/1.15 var(--zh)}
+.acard span{font:800 12px/1.15 var(--sign)}
+.acard small{margin-top:1px;font:700 11px var(--sign);opacity:.9}
 .acard[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--ink)}
 .cto{position:absolute;left:0;right:0;top:0;bottom:82px;z-index:8;overflow:hidden;color:#fff}
 .cto .lay{position:absolute;inset:0;background:var(--c);clip-path:circle(0 at var(--x) var(--y));transition:clip-path .65s cubic-bezier(.6,0,.2,1)}
@@ -864,6 +867,7 @@ const AREAS=[['Jiefangbei & Yuzhong',i=>/Jiefangbei|Linjiangmen|Hongyadong|Jiaoc
  ['Jiangbei bars & 紫薇路',i=>/紫薇路|洋河北路|Jiangbeizui|春森路|塔坪|建兴路|黄龙路|Lumine/.test(i.area)||/^Jiangbei$/.test(i.area)],
  ['Ciqikou & Shapingba',i=>/Ciqikou|Shapingba|三峡广场/.test(i.area)&&i.km<20],
  ['Further out',i=>i.km>=8]];
+const AZH={'Jiefangbei & Yuzhong':'解放碑·渝中','Eling & Liziba':'鹅岭·李子坝',"Nan'an riverside":'南岸·南滨路','Guanyinqiao':'观音桥','Jiangbei bars & 紫薇路':'江北·紫薇路','Ciqikou & Shapingba':'磁器口·沙坪坝','Further out':'远一点'};
 const APH=['area-jiefangbei','area-eling','area-nanan','area-guanyinqiao','area-bars','area-ciqikou','crave-nature'];
 const areaOf=i=>{if(!i.area)return null;for(const [n,f] of AREAS)if(f(i))return n;return null;};
 /* search folds traditional to simplified (話梅 = 话梅) and ignores case, spaces and full-width letters */
@@ -906,7 +910,7 @@ function renderExplore(){
     <div class="sec-h"><h2>What are you craving?</h2>${XS.cats.size?'<button class="chip" id="xClr" style="min-height:32px">Clear</button>':''}</div>
     <div class="crave">${CRAVE.map(c=>`<button class="cv ${XS.cats.size?'dim':''}" data-cat="${c}" aria-pressed="${XS.cats.has(c)}" style="--c:${CAT[c][2]};--ph:${cph(c)}">${icon(c,'')}<b>${CAT[c][1]}</b><span>${CAT[c][0]} · ${counts[c]||0}</span></button>`).join('')}</div>
     <div class="sec-h"><h2>By area</h2></div>
-    <div class="areas">${AREAS.map(([n],k)=>`<button class="acard" data-area="${esc(n)}" aria-pressed="${XS.area===n}" style="--ph:url(photos/${APH[k]}.jpg)">${esc(n)}<small>${acounts[n]||0} places</small></button>`).join('')}</div>
+    <div class="areas">${AREAS.map(([n],k)=>`<button class="acard" data-area="${esc(n)}" aria-pressed="${XS.area===n}" style="--ph:url(photos/${APH[k]}.jpg)" aria-label="${esc(n)}, ${AZH[n]||''}, ${acounts[n]||0} places"><b lang="zh-CN">${AZH[n]||esc(n)}</b><span>${esc(n.replace(/\s*&?\s*[\u4e00-\u9fff].*$/,''))}</span><small>${acounts[n]||0} places</small></button>`).join('')}</div>
     <div class="sec-h"><h2>Filters</h2></div>
     <div class="filters">${fchip('want',`♡ Want to go · ${ST.want.length}`)}${fchip('r45','★ 4.5+')}${fchip('cheap','¥ up to 50')}${fchip('mid','¥ 50–150')}${fchip('notdone','Not stamped yet')}${fchip('notplan','Not in the plan')}</div>
     <div class="sec-h"><h2 id="xCount">${res.length} place${res.length===1?'':'s'}</h2><div class="seg" role="group" aria-label="Sort"><button data-sort="near" aria-pressed="${XS.sort==='near'}">Nearest</button><button data-sort="top" aria-pressed="${XS.sort==='top'}">Top rated</button></div></div>
