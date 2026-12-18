@@ -179,6 +179,8 @@ button{cursor:pointer}
 /* EXPLORE */
 .x-head{padding:16px 18px 0}
 .x-head h1{margin:0;font:400 38px/1 var(--fat)}
+.band{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px -18px 0;padding:8px 18px;background:var(--ink);color:#fff;font:900 14px var(--sign);text-transform:uppercase;letter-spacing:.04em}
+.band small{font:700 12px var(--sign);text-transform:none;letter-spacing:0;opacity:.85}
 .allbtn{display:flex;align-items:center;gap:10px;width:calc(100% - 36px);min-height:48px;margin:12px 18px 0;padding:0 16px;border:0;border-radius:14px;background:var(--ink);color:#fff;text-align:left;box-shadow:3px 3px 0 var(--pink)}
 .allbtn b{font:900 17px var(--zh)}
 .allbtn span{flex:1;font:800 14px var(--sign)}
@@ -921,7 +923,7 @@ function renderExplore(){
     <div class="filters">${fchip('want',`♡ Want to go · ${ST.want.length}`)}${fchip('r45','★ 4.5+')}${fchip('cheap','¥ up to 50')}${fchip('mid','¥ 50–150')}${fchip('notdone','Not stamped yet')}${fchip('notplan','Not in the plan')}</div>
     <div class="sec-h"><h2 id="xCount">${filtered?`${res.length} of ${base.length} places`:`All ${base.length} places`}</h2><div class="seg" role="group" aria-label="Sort"><button data-sort="near" aria-pressed="${XS.sort==='near'}">Nearest</button><button data-sort="top" aria-pressed="${XS.sort==='top'}">Top rated</button></div></div>
     ${hiddenN&&why.length?`<p class="cap" id="xHidden"><span><b>${hiddenN} more place${hiddenN===1?'':'s'}</b> ${q||XS.cats.size?(hiddenN===1?'matches but is':'match but are'):(hiddenN===1?'is':'are')} hidden by ${why.map(esc).join(', ')}.${noData} <button id="xShowAll">Show them</button></span></p>`:''}
-    <div class="res">${res.map(({i,k})=>`<div class="row" style="--c:${CAT[i.cat][2]}"><span class="ri">${icon(i.cat)}</span>
+    <div class="res">${res.map(({i,k},n)=>`${bandHead(n,res)}<div class="row" style="--c:${CAT[i.cat][2]}"><span class="ri">${icon(i.cat)}</span>
       <button data-open="${i.row}"><b>${esc(zh(i.name))}${ST.want.includes(i.row)?' <span aria-label="on your Want to go list" style="color:#c42a6c">♥</span>':''}</b><span class="s">${CAT[i.cat][0]}${i.rating?' · ★ '+i.rating.toFixed(1):''}${i.price?' · ¥'+i.price:''}${areaOf(i)?' · '+esc(areaOf(i)):''}</span></button>
       <em>${fmtK(k)}</em><button class="addb ${inPlan.has(i.row)?'in':''}" data-add="${i.row}" aria-label="${inPlan.has(i.row)?'Already in the plan':'Add '+esc(zh(i.name))+' to a day'}">${inPlan.has(i.row)?'✓':'+'}</button></div>`).join('')||'<p class="empty">No places match. Try fewer filters.</p>'}
 </div>
@@ -970,6 +972,13 @@ function openCrave(c,from){
   setTimeout(()=>olds.forEach(l=>l.remove()),800);
   CTO.el.querySelector('.x').focus({preventScroll:true});
 }
+/* the list is grouped so each sort shows what it does: by distance (Nearest) or by stars (Top rated) */
+const DBANDS=[[1,'Walk · under 1 km'],[3,'Short ride · 1–3 km'],[8,'Taxi · 3–8 km'],[1e9,'Further · over 8 km']];
+const RBANDS=[[5,'★ 5.0'],[4.5,'★ 4.5 – 4.9'],[0.01,'★ under 4.5'],[-1,'No rating yet']];
+function bandOf(x){if(XS.sort==='near')return DBANDS.findIndex(([m])=>x.k<m);const r=x.i.rating||0;return RBANDS.findIndex(([m])=>r>=m);}
+function bandHead(n,res){const b=bandOf(res[n]);if(n&&bandOf(res[n-1])===b)return '';
+  const cnt=res.filter(x=>bandOf(x)===b).length,L=(XS.sort==='near'?DBANDS:RBANDS)[b][1];
+  return `<h3 class="band"><span>${L}</span><small>${cnt} place${cnt===1?'':'s'}</small></h3>`;}
 function keepScroll(fn){const v=document.querySelector('.view:not([hidden])'),y=v?v.scrollTop:0;fn();const v2=document.querySelector('.view:not([hidden])');if(v2)v2.scrollTop=y;}
 
 /* ---------- PLACE ---------- */
