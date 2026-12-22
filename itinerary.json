@@ -1,6 +1,6 @@
 {
  "from": "Itinerary tab of the trip spreadsheet",
- "exported": "2026-12-22",
+ "exported": "2026-12-22b",
  "days": [
   [
    {
@@ -126,9 +126,14 @@
     "note": "River-view hotpot."
    },
    {
-    "r": 91,
+    "r": 146,
     "pod": "Night",
-    "note": "River crossing 2: cable car back over the Yangtze at night (last entry 21:00)."
+    "note": "Hillside bar on Nanbin Rd, short taxi from the hotpot. One drink if you're riding the cable car after."
+   },
+   {
+    "r": 163,
+    "pod": "Night",
+    "note": "River crossing 2: cable car back to Jiefangbei (last entry 21:00). Optional: skip it and taxi back from the bar."
    }
   ],
   [
@@ -274,11 +279,6 @@
   ]
  ],
  "maybe": [
-  {
-   "r": 146,
-   "pod": "Night",
-   "note": "Hillside bar on Nanbin Rd: swap in on Day 2 if you skip the cable car."
-  },
   {
    "r": 135,
    "pod": "Evening",
