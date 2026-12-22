@@ -170,7 +170,7 @@ button{cursor:pointer}
 </style>
 <section class="view" id="vMap" aria-label="Map" hidden>
   <div class="mapwrap"><div id="map" role="img" aria-label="Map of central Chongqing with the selected day's line"></div></div>
-  <div class="m-top"><button class="m-search" id="mSearch"><svg class="ic" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16"/></svg><span>Search 147 places</span></button>
+  <div class="m-top"><button class="m-search" id="mSearch"><svg class="ic" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16"/></svg><span>Search all places</span></button>
     <div class="m-days" id="mDays" role="group" aria-label="Show a day's line"></div><p class="m-key" id="mKey"></p></div>
   <div class="sheet" id="sheet"><i class="grab"></i><div class="sec-h" style="margin:4px 0 6px"><h2 id="sheetH">Near you</h2><span class="meta">within 1 km</span></div><div id="sheetCap"></div><div id="rows"></div></div>
 </section>
@@ -471,7 +471,7 @@ const CPH={'Hotpot':'hotpot','Noodles & breakfast':'noodles','Restaurant':'resta
 const cph=c=>`url(photos/crave-${CPH[c]}.jpg)`;
 const FOOD=['Hotpot','Noodles & breakfast','Restaurant','Snacks & gifts','Dessert & drinks'];
 const LINE=['#cf2b22','#2b3fa8','#1d7f47','#f0a800','#7a55c7'], LINE_INK=['#fff','#fff','#fff','#16205e','#fff'];
-const DAYS=[{d:'Wed 24 Feb',zh:'到站·解放碑线',en:'Arrive & Jiefangbei'},{d:'Thu 25 Feb',zh:'老街与江线',en:'Old lanes & the river'},{d:'Fri 26 Feb',zh:'李子坝·观音桥线',en:'Liziba & Guanyinqiao'},{d:'Sat 27 Feb',zh:'磁器口·博物馆线',en:'Ciqikou & museums'},{d:'Sun 28 Feb',zh:'最后一口线',en:'Last bites & fly home'}];
+const DAYS=[{d:'Wed 24 Feb',zh:'到站·解放碑线',en:'Arrive & Jiefangbei'},{d:'Thu 25 Feb',zh:'老街·两江线',en:'Old steps & two river crossings'},{d:'Fri 26 Feb',zh:'鹅岭·观音桥线',en:'Eling, Liziba & Guanyinqiao'},{d:'Sat 27 Feb',zh:'黄桷坪·磁器口线',en:'Pandas, graffiti & Ciqikou'},{d:'Sun 28 Feb',zh:'最后一口线',en:'Last bites & fly home'}];
 const PODS=['Early morning','Morning','Afternoon','Evening','Night'], PODZH={'Early morning':'清晨','Morning':'上午','Afternoon':'下午','Evening':'傍晚','Night':'夜晚'};
 const PODHRS={'Early morning':[5,8],'Morning':[8,12],'Afternoon':[12,17],'Evening':[17,20],'Night':[20,24]};
 /* the plan is itinerary.json, exported from the Itinerary tab of the trip spreadsheet; changes made on the phone stay on the phone */

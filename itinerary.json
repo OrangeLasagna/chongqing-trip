@@ -1,6 +1,6 @@
 {
  "from": "Itinerary tab of the trip spreadsheet",
- "exported": "2026-12-15",
+ "exported": "2026-12-22",
  "days": [
   [
    {
@@ -24,24 +24,44 @@
     "note": "Sticky-rice rolls, only until 11am."
    },
    {
+    "r": 103,
+    "pod": "Morning",
+    "note": "1,000-year-old temple, quiet in the morning."
+   },
+   {
     "r": 78,
     "pod": "Morning",
-    "note": "Easy wander while the room gets ready."
+    "note": "City-centre wander."
+   },
+   {
+    "r": 126,
+    "pod": "Morning",
+    "note": "Snack lunch: queue for the crispy 过桥豆腐."
+   },
+   {
+    "r": 71,
+    "pod": "Afternoon",
+    "note": "Dessert while the room gets ready."
    },
    {
     "r": 0,
     "pod": "Afternoon",
-    "note": "Check in ~14:00 and rest after the red-eye."
+    "note": "Check in ~14:00 and nap after the red-eye."
    },
    {
     "r": 5,
     "pod": "Evening",
-    "note": null
+    "note": "First hotpot: order the brick squid."
    },
    {
     "r": 81,
     "pod": "Night",
-    "note": "Night lights."
+    "note": "Lights come on at dusk."
+   },
+   {
+    "r": 95,
+    "pod": "Night",
+    "note": "Walk onto the bridge for the classic Hongyadong photo."
    }
   ],
   [
@@ -51,88 +71,173 @@
     "note": "Breakfast."
    },
    {
-    "r": 80,
-    "pod": "Morning",
-    "note": "Lots of stairs: go slow with Stephanie's mum."
-   },
-   {
     "r": 79,
     "pod": "Morning",
-    "note": "Lots of stairs."
+    "note": "Start at the top of the hillside walk."
+   },
+   {
+    "r": 80,
+    "pod": "Morning",
+    "note": "Walk down the old steps."
+   },
+   {
+    "r": 152,
+    "pod": "Morning",
+    "note": "The no-lift '8D' flats by the river."
    },
    {
     "r": 90,
-    "pod": "Afternoon",
-    "note": null
+    "pod": "Morning",
+    "note": "Old guild halls with a riverside opera stage."
    },
    {
-    "r": 91,
+    "r": 23,
     "pod": "Afternoon",
-    "note": "Cable car across the Yangtze."
+    "note": "Lunch: fresh tofu pudding and braised pork, a few minutes' walk."
    },
    {
-    "r": 86,
+    "r": 153,
     "pod": "Afternoon",
-    "note": null
+    "note": "River crossing 1: short taxi to the Hongyadong pier, ferry to 弹子石. Last boats ~18:00."
+   },
+   {
+    "r": 89,
+    "pod": "Afternoon",
+    "note": "Best view back at Hongyadong. 三样子's main dessert shop is here."
+   },
+   {
+    "r": 154,
+    "pod": "Afternoon",
+    "note": "Walk south along the river."
    },
    {
     "r": 87,
-    "pod": "Afternoon",
+    "pod": "Evening",
+    "note": "Old lanes under the bridge at sunset."
+   },
+   {
+    "r": 86,
+    "pod": "Evening",
     "note": null
    },
    {
     "r": 3,
     "pod": "Evening",
-    "note": null
+    "note": "River-view hotpot."
    },
    {
-    "r": 146,
+    "r": 91,
     "pod": "Night",
-    "note": null
+    "note": "River crossing 2: cable car back over the Yangtze at night (last entry 21:00)."
    }
   ],
   [
+   {
+    "r": 155,
+    "pod": "Morning",
+    "note": "Breakfast on the hotel's road."
+   },
+   {
+    "r": 116,
+    "pod": "Morning",
+    "note": "Taxi ~15 min. Hilltop park with city views."
+   },
+   {
+    "r": 83,
+    "pod": "Morning",
+    "note": "Old printing works turned cafés and shops."
+   },
    {
     "r": 149,
     "pod": "Morning",
     "note": "Watch the train go through the building."
    },
    {
-    "r": 83,
-    "pod": "Morning",
-    "note": null
-   },
-   {
-    "r": 84,
+    "r": 156,
     "pod": "Afternoon",
-    "note": null
+    "note": "Lunch in an old air-raid shelter."
    },
    {
-    "r": 85,
+    "r": 92,
     "pod": "Afternoon",
-    "note": null
-   },
-   {
-    "r": 139,
-    "pod": "Night",
-    "note": null
-   }
-  ],
-  [
-   {
-    "r": 94,
-    "pod": "Morning",
-    "note": "Far out (~12 km): taxi or Metro Line 1."
+    "note": "3-min walk to the museum."
    },
    {
     "r": 93,
     "pod": "Afternoon",
-    "note": null
+    "note": "Free entry with your passport."
+   },
+   {
+    "r": 85,
+    "pod": "Afternoon",
+    "note": "Taxi across the Jialing River."
+   },
+   {
+    "r": 84,
+    "pod": "Evening",
+    "note": "Creative lanes in old warehouses."
+   },
+   {
+    "r": 28,
+    "pod": "Evening",
+    "note": "Dinner: spicy grilled fish."
+   },
+   {
+    "r": 139,
+    "pod": "Night",
+    "note": "First stop on the 紫薇路 bar strip."
+   }
+  ],
+  [
+   {
+    "r": 82,
+    "pod": "Morning",
+    "note": "Taxi ~30 min. Pandas are most active in the morning."
+   },
+   {
+    "r": 157,
+    "pod": "Morning",
+    "note": "~10 min taxi from the zoo."
+   },
+   {
+    "r": 158,
+    "pod": "Morning",
+    "note": "Tea break with the locals."
+   },
+   {
+    "r": 159,
+    "pod": "Afternoon",
+    "note": "Lunch on the same street."
+   },
+   {
+    "r": 161,
+    "pod": "Afternoon",
+    "note": "Book free entry on the 红岩博物馆 WeChat account first. Taxi ~30 min."
+   },
+   {
+    "r": 160,
+    "pod": "Afternoon",
+    "note": "T198 bus or a short taxi from 渣滓洞. Closes ~17:00."
+   },
+   {
+    "r": 94,
+    "pod": "Evening",
+    "note": "Old river town; snack dinner."
+   },
+   {
+    "r": 65,
+    "pod": "Evening",
+    "note": "Twisted dough snacks to take home."
+   },
+   {
+    "r": 162,
+    "pod": "Night",
+    "note": "River crossing 3: 19:00 boat back to Hongyadong (¥68 on Saturday)."
    },
    {
     "r": 136,
     "pod": "Night",
-    "note": null
+    "note": "Taxi from Hongyadong. Top bar pick."
    }
   ],
   [
@@ -142,14 +247,24 @@
     "note": "Breakfast."
    },
    {
+    "r": 109,
+    "pod": "Morning",
+    "note": "Quiet temple, 6 min walk."
+   },
+   {
     "r": 132,
     "pod": "Morning",
-    "note": null
+    "note": "Opens ~10:00."
+   },
+   {
+    "r": 118,
+    "pod": "Afternoon",
+    "note": "Last hotpot for lunch."
    },
    {
     "r": 0,
     "pod": "Afternoon",
-    "note": "Check out; leave for the airport ~15:00."
+    "note": "Collect the bags; leave for the airport ~15:00."
    },
    {
     "r": 150,
@@ -158,5 +273,16 @@
    }
   ]
  ],
- "maybe": []
+ "maybe": [
+  {
+   "r": 146,
+   "pod": "Night",
+   "note": "Hillside bar on Nanbin Rd: swap in on Day 2 if you skip the cable car."
+  },
+  {
+   "r": 135,
+   "pod": "Evening",
+   "note": "Dessert: this Guanyinqiao branch on Day 3, or the main store at 弹子石 on Day 2."
+  }
+ ]
 }
