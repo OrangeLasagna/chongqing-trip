@@ -20,3 +20,12 @@ It opens full screen like an app and works offline once opened.
 "Near you" uses the phone's location (converted to Amap's coordinates); with location off or outside Chongqing it uses your last 打卡, then the hotel. Weather is the Open-Meteo forecast when the trip is within range, otherwise typical late-February weather.
 
 Map outlines from DataV (阿里云) boundary data. Fonts: Overpass, Bagel Fat One and ZCOOL KuaiLe (SIL Open Font License), self-hosted.
+
+## Trip sync (optional)
+
+`api/sync.js` runs on Vercel and shares 打卡 stamps, plan changes and the ♡ list between phones. The app uses it only when `sync.json` holds its address.
+
+1. Import this repo in Vercel and add an environment variable `TRIP_CODE` (10+ characters; keep it out of this repo).
+2. In the project's Storage tab, create a free Upstash Redis database and connect it to the project, then redeploy.
+3. Open `https://<project>.vercel.app/api/sync`: it should say `"database":true,"tripCode":"set"`.
+4. Put `https://<project>.vercel.app/api/sync` in `sync.json`.
