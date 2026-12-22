@@ -419,12 +419,15 @@ button,a,select,label{touch-action:manipulation;-webkit-tap-highlight-color:tran
 .sybar .new{flex:none;padding:3px 9px;border-radius:999px;background:var(--pink);color:var(--ink);font:900 12px var(--sign)}
 .av{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ac,var(--ink));color:#fff;font:900 14px var(--sign)}
 .avs{display:flex}.avs .av+.av{margin-left:-9px;box-shadow:0 0 0 2px var(--tint)}
-.sylog{max-height:42vh;overflow-y:auto;margin:10px 0 0;padding:0;list-style:none}
+.sylog{max-height:30vh;overflow-y:auto;margin:10px 0 0;padding:0;list-style:none}
 .sylog li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:2px dotted var(--rule);font:700 14px/1.35 var(--sign)}
 .sylog li span{flex:1}.sylog time{display:block;font:700 12px var(--sign);color:var(--ink2)}
 .sywho{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}
 .sywho button{min-height:48px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:800 14px var(--sign);box-shadow:inset 0 0 0 2px var(--rule)}
-.sywho button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:10px 6px;line-height:1.2}.sywho small{font:800 11px/1 var(--sign);color:var(--ink2)}.sywho .taken{background:var(--tint)}.sywho .taken .av,.sywho .taken span{opacity:.55}#asH:focus{outline:none}.sywho button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.sywho button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:10px 6px;line-height:1.2}.sycode{width:100%;min-height:48px;margin-top:8px;padding:0 14px;border:0;border-radius:12px;box-shadow:inset 0 0 0 2px var(--ink);font:700 16px var(--sign);color:var(--ink);background:#fff}
+.syerr{min-height:20px;margin:6px 0 8px!important;color:#b3211a!important;font:800 13px var(--sign)}
+.sybind{font:800 14px var(--sign)}.sybind div{display:flex;align-items:center;gap:10px;min-height:52px}.sybind span{flex:1}.sybind em{font:700 13px var(--sign);color:var(--ink2)}.sybind .btn{min-height:44px;padding:0 16px}
+.sywho small{font:800 11px/1 var(--sign);color:var(--ink2)}.sywho .taken{background:var(--tint)}.sywho .taken .av,.sywho .taken span{opacity:.55}#asH:focus{outline:none}.sywho button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
 .byl{display:block;margin-top:2px;font:800 12px var(--sign);color:#a3245f}
 </style>
 <nav class="tabs" role="tablist" aria-label="Sections">
@@ -1083,8 +1086,9 @@ function syApply(){if(!syOn())return;
   else if(id==='vExplore'&&document.activeElement!==$('xq')&&!document.querySelector('.cto'))keepScroll(renderExplore);}
 async function syncNow(){if(!syOn())return;if(SY.busy){SY.again=true;return;}SY.busy=true;
   const c=SY.c,sent=c.pending.slice(0,150),ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);let news=[];
-  try{const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ver:SHEET_STAMP,rev:sent.length?null:c.rev,ops:sent,...(c.mine?{}:{dev:syDev(),join:c.who,force:1})}),signal:ctl.signal});
+  try{const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ver:SHEET_STAMP,rev:sent.length?null:c.rev,ops:sent,dev:syDev(),who:c.who,...(c.mine?{}:{join:c.who})}),signal:ctl.signal});
     if(SY.c!==c)return;
+    if(r.status===409){const w=c.who;syDrop(syName(w)+(c.mine?' was unbound from this phone. Pick your name again.':' is already in use on another phone. Pick your own name.'));return;}
     if(!r.ok){SY.state=r.status===503?'setup':'offline';}
     else{const j=await r.json();if(SY.c!==c)return;SY.state='ok';c.mine=true;c.last=Date.now();c.skew=Math.abs(j.now-Date.now())>5000?j.now-Date.now():0;
       if(sent.length){const done=new Set(sent.map(o=>o.k+'@'+o.at));c.pending=c.pending.filter(o=>!done.has(o.k+'@'+o.at));}
@@ -1121,26 +1125,40 @@ const syPost=async b=>{const ctl=new AbortController(),to=setTimeout(()=>ctl.abo
   catch(e){return {status:0,j:{}};}finally{clearTimeout(to);}};
 const syName=w=>WHOZ[w]||w;
 function openWho(msg){const cur=syWho();
-  openSheet(`<h3 id="asH" tabindex="-1">${cur?'Change name':'Who\'s this?'}</h3><p id="syMsg" role="status">${typeof msg==='string'?esc(msg):'Pick your name so the others can see who stamped or moved what. This phone remembers it.'}</p>
+  openSheet(`<h3 id="asH" tabindex="-1">${cur?'Change name':'Who\'s this?'}</h3><p id="syMsg" role="status">${typeof msg==='string'?esc(msg):'One name, one phone. Pick yours so the others can see who stamped or moved what.'}</p>
     <div class="sywho" id="syWho">${Object.keys(WHO).map(w=>`<button data-w="${w}" aria-pressed="${w===cur}">${av(w)}<span>${esc(syName(w))}</span></button>`).join('')}</div>
     <div class="grid"><button class="btn out full" data-close>${cur?'Cancel':'Not now'}</button></div>`,close=>{
     const bs=[...$('syWho').querySelectorAll('button')];
     const lock=t=>bs.forEach(b=>{const on=t.includes(b.dataset.w);b.classList.toggle('taken',on);const sm=b.querySelector('small');if(on&&!sm)b.insertAdjacentHTML('beforeend','<small>In use</small>');else if(!on&&sm)sm.remove();});
+    if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.standalone===false&&typeof msg!=='string')$('syMsg').textContent='One name, one phone. Adding this app to your Home Screen? Do that first, then pick your name there.';
     syPost({people:1}).then(x=>{if(x.status===200&&x.j.taken)lock(x.j.taken);});
     bs.forEach(b=>b.onclick=()=>b.classList.contains('taken')?openTaken(b.dataset.w):syPick(b.dataset.w,false,close));});
   $('asH').focus({preventScroll:true});}
-function openTaken(w){const n=syName(w);
-  openSheet(`<h3 id="asH" tabindex="-1">${esc(n)} is already in use</h3><p>Another phone is using this name. Only continue if you really are ${esc(n)}, for example on a new phone or after reinstalling the app.</p>
-    <div class="grid"><button class="btn pri full" id="syBack">Go back and pick my name</button><button class="btn out full" id="syMe">Yes, I'm ${esc(n)}</button></div>`,close=>{
-    $('syBack').onclick=()=>openWho();$('syMe').onclick=()=>syPick(w,true,close);});
+/* a name stays with its phone until that phone, or Jason, unbinds it. Jason can move his own name with the trip code, so he can't lock himself out */
+function openTaken(w){const n=syName(w),J=w==='Jason';
+  openSheet(`<h3 id="asH" tabindex="-1">${esc(n)} is already in use</h3><p>${J?'This name is bound to Jason\'s phone. Jason, if this is your new phone, enter your trip code to move your name here.':`This name is bound to another phone. If you really are ${esc(n)}, ask Jason to unbind it in his app, then pick it again.`}</p>
+    ${J?'<input class="sycode" id="syCode" type="text" aria-label="Trip code" placeholder="Trip code (Jason only)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><p class="syerr" id="syErr" role="alert"></p>':''}
+    <div class="grid"><button class="btn pri full" id="syBack">Go back and pick my name</button>${J?'<button class="btn out full" id="syMe">Move Jason to this phone</button>':''}</div>`,close=>{
+    $('syBack').onclick=()=>openWho();if(J)$('syMe').onclick=()=>{const c=$('syCode').value.trim();if(!c){$('syErr').textContent='Enter the trip code first.';return;}$('syErr').textContent='Checking…';syPick(w,c,close);};});
   $('asH').focus({preventScroll:true});}
-async function syPick(w,force,close){if(SY.picking)return;SY.picking=true;const x=await syPost({join:w,force:force?1:0,ops:[]});SY.picking=false;
+async function syPick(w,code,close){if(SY.picking)return;SY.picking=true;const x=await syPost({join:w,who:w,ops:[],...(code?{code}:{})});SY.picking=false;
+  if(x.status===401){const e=$('syErr');if(e)e.textContent='That code isn\'t right.';return;}
   if(x.status===409){openTaken(w);return;}
-  try{localStorage.setItem(SYW,w);}catch(e){}SY.force=force;close();
-  if(SY.c){SY.c.who=w;SY.c.mine=x.status===200;syStore();syBar();toast('You\'re '+syName(w)+' on this phone');}else syJoin(w,true);}
+  const ok=x.status===200;if(!ok&&(SY.c||code)){const e=$('syErr')||$('syMsg');if(e)e.textContent='No connection right now. Try again in a moment.';return;}
+  try{localStorage.setItem(SYW,w);}catch(e){}close();
+  if(SY.c){SY.c.who=w;SY.c.mine=true;syStore();syBar();toast('You\'re '+syName(w)+' on this phone');}else syJoin(w,true);}
+/* this phone no longer holds its name: stop syncing and ask again. Stamps and plan stay on the phone */
+function syDrop(msg){SY.c=null;SY.hold=null;SY.state='idle';syStore();try{localStorage.removeItem(SYW);}catch(e){}syBar();SY.asked=false;if(msg)syAsk(msg);}
+async function syUnbind(w,done){const x=await syPost({unbind:w});done(x.status===200);}
+function openUnbind(w){const me=w===SY.c.who,n=syName(w);
+  openSheet(`<h3 id="asH" tabindex="-1">Unbind ${me?'this phone':esc(n)}?</h3><p id="syMsg" role="status">${me?`Your name becomes free for any phone to pick, and this phone stops syncing until you pick a name again.${w==='Jason'?' Whoever picks Jason next can unbind the others.':''}`:`That phone stops syncing and has to pick a name again. ${esc(n)} becomes free for any phone to pick. Stamps and plan changes stay.`}</p>
+    <div class="grid"><button class="btn pri" id="syUn">Unbind</button><button class="btn out" id="syNo">Cancel</button></div>`,close=>{
+    $('syNo').onclick=()=>openActivity();$('syUn').onclick=()=>{$('syUn').disabled=true;syUnbind(w,ok=>{if(!ok){$('syMsg').textContent='That didn\'t work. Check your connection and try again.';$('syUn').disabled=false;return;}
+      close();toast(me?'This phone is unbound':n+' is unbound');if(me){syDrop();SY.asked=true;}});};});
+  $('asH').focus({preventScroll:true});}
 async function syJoin(who,say){if(SY.c||SY.joining||!who)return;SY.joining=true;syBar();
-  try{const x=await syPost({join:who,force:SY.force?1:0,ops:[]});
-    if(x.status===409){try{localStorage.removeItem(SYW);}catch(e){}SY.joining=false;syBar();SY.asked=false;syAsk(syName(who)+' is already in use on another phone. Pick your name.');return;}
+  try{const x=await syPost({join:who,who,ops:[]});
+    if(x.status===409){try{localStorage.removeItem(SYW);}catch(e){}SY.joining=false;syBar();SY.asked=false;syAsk(syName(who)+' is already in use on another phone. Pick your own name.');return;}
     if(x.status!==200)throw 0;const j=x.j,top=j.log.length?j.log[j.log.length-1].n:0;
     /* don't change the plan under an open menu or a drag */
     while(!$('as').hidden||document.querySelector('.st.drag'))await new Promise(z=>setTimeout(z,300));
@@ -1159,9 +1177,13 @@ function openActivity(){const c=SY.c;c.seen=c.lastN||0;syStore();
   const l=[...c.log].reverse();
   openSheet(`<h3 id="asH">Trip changes</h3><p>You're ${esc(syName(c.who))} on this phone. ${esc(syStatus())}</p>
     ${l.length?`<ul class="sylog">${l.map(e=>`<li>${av(e.by)}<span>${esc(syText(e))}<time>${syAgo(e.at)}</time></span></li>`).join('')}</ul>`:'<p>Nothing yet. Stamps, moves and ♡ saves will show up here with who did them.</p>'}
-    <div class="grid" style="margin-top:12px"><button class="btn pri" id="syRef">Check now</button><button class="btn out" data-close>Close</button><button class="btn out full" id="syOff">Not ${esc(syName(c.who))}? Change name</button></div>`,close=>{
+    ${c.who==='Jason'?'<span class="lbl">Names in use · only you can unbind others</span><div class="sybind" id="syBind">Checking…</div>':''}
+    <div class="grid" style="margin-top:12px"><button class="btn pri" id="syRef">Check now</button><button class="btn out" data-close>Close</button><button class="btn out" id="syOff">Change name</button><button class="btn out" id="syRel">Unbind this phone</button></div>`,close=>{
     $('syRef').onclick=()=>{close();syncNow();};
-    $('syOff').onclick=()=>openWho();});syBar();}
+    $('syOff').onclick=()=>openWho();$('syRel').onclick=()=>openUnbind(c.who);
+    if($('syBind'))syPost({people:1}).then(x=>{const h=$('syBind');if(!h)return;if(x.status!==200){h.textContent='Can\'t check right now.';return;}
+      h.innerHTML=Object.keys(WHO).filter(w=>w!=='Jason').map(w=>`<div>${av(w)}<span>${esc(syName(w))}</span>${x.j.taken.includes(w)?`<button class="btn out" data-un="${w}" aria-label="Unbind ${esc(syName(w))}">Unbind</button>`:'<em>Not picked yet</em>'}</div>`).join('');
+      h.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>openUnbind(b.dataset.un));});});syBar();}
 /* "Stamped by Stephanie" / "Moved by Jason" under a stop */
 function syByLine(id){if(!syOn())return '';const ns=syNs(),find=k=>{const p=SY.c.pending.find(o=>o.k===k);return p||SY.c.fields[k];},n=w=>w===SY.c.who?'you':esc(w);
   const t=find(ns+'t:'+id),s=find(ns+'s:'+id),out=[];if(t&&t.v)out.push('Stamped by '+n(t.by));if(s&&syLive(s.v))out.push((/^a/.test(id)?'Added by ':'Moved by ')+n(s.by));
