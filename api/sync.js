@@ -21,6 +21,10 @@ for _,o in ipairs(ops) do local cur=redis.call('HGET',KEYS[1],o.k)
   if o.l then local i=redis.call('INCR',KEYS[4]);redis.call('RPUSH',KEYS[2],i..'|'..o.l) end end end
 if n>0 then redis.call('LTRIM',KEYS[2],-${LOG_MAX},-1);redis.call('INCR',KEYS[3]) end
 return n`;
+// a name belongs to the phone that picked it; another phone can only take it after confirming (force)
+const JOIN = `if ARGV[3]~='1' then local a=redis.call('HGETALL',KEYS[1])
+ for i=1,#a,2 do if a[i]~=ARGV[1] and a[i+1]==ARGV[2] then return 0 end end end
+redis.call('HSET',KEYS[1],ARGV[1],ARGV[2]);return 1`;
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const PODS = ['Early morning', 'Morning', 'Afternoon', 'Evening', 'Night'];
 
@@ -49,6 +53,9 @@ module.exports = async (req, res) => {
   let b; try { b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch (e) { b = null; }
   if (!b || typeof b !== 'object') return res.status(400).json({ error: 'bad request' });
   try {
+    const dev = /^[a-f0-9]{24}$/.test(b.dev) ? b.dev : null;
+    if (dev && b.people) { const [a] = await redis(d, [['HGETALL', 'cq:people']]); const t = new Set(); for (let i = 0; i < a.length; i += 2) if (a[i] !== dev) t.add(a[i + 1]); return res.status(200).json({ taken: [...t] }); }
+    if (dev && PEOPLE.includes(b.join)) { const [ok] = await redis(d, [['EVAL', JOIN, '1', 'cq:people', dev, b.join, b.force ? '1' : '0']]); if (!ok) return res.status(409).json({ error: 'taken' }); }
     const now = Date.now(), ver = String(b.ver || ''), ops = (Array.isArray(b.ops) ? b.ops.slice(0, 200) : []).map(o => clean(o, now)).filter(Boolean);
     const K = ['cq:fields', 'cq:log', 'cq:rev', 'cq:seq'];
     if (ops.length) await redis(d, [['EVAL', LUA, '4', ...K, JSON.stringify(ops)]]);
