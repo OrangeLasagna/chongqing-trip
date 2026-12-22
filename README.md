@@ -23,7 +23,7 @@ Map outlines from DataV (阿里云) boundary data. Fonts: Overpass, Bagel Fat On
 
 ## Trip sync (optional)
 
-`api/sync.js` runs on Vercel and shares 打卡 stamps, plan changes and the ♡ list between phones. The app uses it only when `sync.json` holds its address. There is no sign-in: each phone picks a name once, and a name stays with that phone until it, or Jason's phone, unbinds it. Anyone with the app's link can pick a name that is still free.
+`api/sync.js` runs on Vercel and shares 打卡 stamps, plan changes and the ♡ list between phones. The app uses it only when `sync.json` holds its address. There is no sign-in: each phone picks a name once, and a name stays with that phone until it, or Jason's phone, unbinds it. Once both names are picked, no other phone can read or change the shared stamps, plan changes or ♡ list.
 
 1. Import this repo in Vercel and add an environment variable `TRIP_CODE` (10+ characters; keep it out of this repo). Only Jason needs it, to move his name to a new phone.
 2. In the project's Storage tab, create a free Upstash Redis database and connect it to the project, then redeploy.

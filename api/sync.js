@@ -1,7 +1,7 @@
 // Trip sync: keeps everyone's 打卡 stamps, plan changes and ♡ list the same on every phone.
 // Runs on Vercel. Needs an Upstash Redis database connected to the project. No sign-in: each phone picks a name once.
 const crypto = require('crypto');
-const PEOPLE = ['Jason', 'Stephanie', 'Mum'];
+const PEOPLE = ['Jason', 'Stephanie'];
 const ORIGINS = ['https://orangelasagna.github.io'];
 const LOG_MAX = 300, LOG_SEND = 60;
 
@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
   try {
     const dev = /^[a-f0-9]{24}$/.test(b.dev) ? b.dev : null, B = 'cq:bind';
     if (!dev) return res.status(400).json({ error: 'bad request' });
-    if (b.people) { const [a] = await redis(d, [['HGETALL', B]]), t = []; for (let i = 0; i < a.length; i += 2) if (a[i + 1] !== dev) t.push(a[i]); return res.status(200).json({ taken: t }); }
+    if (b.people) { const [a] = await redis(d, [['HGETALL', B]]), t = []; for (let i = 0; i < a.length; i += 2) if (a[i + 1] !== dev && PEOPLE.includes(a[i])) t.push(a[i]); return res.status(200).json({ taken: t }); }
     if (b.unbind) { if (!PEOPLE.includes(b.unbind)) return res.status(400).json({ error: 'bad request' });
       const [ok] = await redis(d, [['EVAL', UNBIND, '1', B, dev, b.unbind]]); return res.status(ok ? 200 : 403).json(ok ? { ok: true } : { error: 'only Jason' }); }
     if (!PEOPLE.includes(b.who)) return res.status(400).json({ error: 'bad request' });
