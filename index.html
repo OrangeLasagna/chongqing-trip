@@ -424,9 +424,7 @@ button,a,select,label{touch-action:manipulation;-webkit-tap-highlight-color:tran
 .sylog li span{flex:1}.sylog time{display:block;font:700 12px var(--sign);color:var(--ink2)}
 .sywho{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}
 .sywho button{min-height:48px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:800 14px var(--sign);box-shadow:inset 0 0 0 2px var(--rule)}
-.sywho button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
-.sycode{width:100%;min-height:48px;padding:0 14px;border:0;border-radius:12px;box-shadow:inset 0 0 0 2px var(--ink);font:700 16px var(--sign);color:var(--ink);background:#fff}
-.syerr{min-height:20px;margin:6px 0 8px!important;color:#b3211a!important;font:800 13px var(--sign)}
+.sywho button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:10px 6px;line-height:1.2}.sywho button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
 .byl{display:block;margin-top:2px;font:800 12px var(--sign);color:#a3245f}
 </style>
 <nav class="tabs" role="tablist" aria-label="Sections">
@@ -1025,7 +1023,7 @@ function driver(it){
 }
 function wireOpen(root){root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPlace(+b.dataset.open));}
 
-/* ---------- trip sync: stamps, plan changes and the ♡ list are shared by everyone who enters the trip code.
+/* ---------- trip sync: stamps, plan changes and the ♡ list are shared by everyone who picks their name.
    Every phone keeps working offline; its changes wait here and are sent when it can connect. Location is never sent. ---------- */
 const SYK='cq-trip-sync',WHO={Jason:'#2b3fa8',Stephanie:'#c42a6c',Mum:'#1d7f47'};
 const SY={url:'',c:null,state:'idle',busy:false,again:false,timer:0,dirty:false,carry:null};
@@ -1085,9 +1083,9 @@ function syApply(){if(!syOn())return;
   else if(id==='vExplore'&&document.activeElement!==$('xq')&&!document.querySelector('.cto'))keepScroll(renderExplore);}
 async function syncNow(){if(!syOn())return;if(SY.busy){SY.again=true;return;}SY.busy=true;
   const c=SY.c,sent=c.pending.slice(0,150),ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);let news=[];
-  try{const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({code:c.code,ver:SHEET_STAMP,rev:sent.length?null:c.rev,ops:sent}),signal:ctl.signal});
+  try{const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ver:SHEET_STAMP,rev:sent.length?null:c.rev,ops:sent}),signal:ctl.signal});
     if(SY.c!==c)return;
-    if(!r.ok){SY.state=r.status===401?'code':r.status===503?'setup':'offline';}
+    if(!r.ok){SY.state=r.status===503?'setup':'offline';}
     else{const j=await r.json();if(SY.c!==c)return;SY.state='ok';c.last=Date.now();c.skew=Math.abs(j.now-Date.now())>5000?j.now-Date.now():0;
       if(sent.length){const done=new Set(sent.map(o=>o.k+'@'+o.at));c.pending=c.pending.filter(o=>!done.has(o.k+'@'+o.at));}
       if(!j.same){const top=j.log.length?j.log[j.log.length-1].n:0;if(c.lastN!=null)news=j.log.filter(e=>e.n>c.lastN&&e.by!==c.who);else c.seen=top;
@@ -1105,28 +1103,36 @@ function syText(e){const it=e.r===0?item({r:0}):BY[e.r],n=it?label(it):'a place'
     move:`moved ${n} from Day ${e.fd} to Day ${e.d}`,part:`moved ${n} to another part of Day ${e.d}`,order:`reordered ${n} on Day ${e.d}`}[e.a]||`changed ${n}`);}
 const syAgo=t=>{const m=Math.max(0,Math.round((syNow()-t)/6e4));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago';};
 const av=w=>`<i class="av" style="--ac:${WHO[w]||'#16205e'};font-style:normal" aria-hidden="true">${esc(w[0])}</i>`;
-function syStatus(){const n=SY.c.pending.length;return SY.state==='code'?'Trip code not accepted. Tap to fix it.':SY.state==='setup'?'The sync service isn\'t finished being set up':
+function syStatus(){const n=SY.c.pending.length;return SY.state==='setup'?'The sync service isn\'t finished being set up':
   SY.state==='offline'?(n?`Can't connect right now · ${n} change${n===1?'':'s'} waiting to send`:'Can\'t connect right now · will retry'):n?`Sending ${n} change${n===1?'':'s'}…`:SY.c.last?`Synced ${syAgo(SY.c.last+(SY.c.skew||0))}`:'Connecting…';}
 function syBarHTML(){if(!SY.url)return '';
-  if(!SY.c)return `<button class="sybar" id="syBar"><span class="avs">${av('Jason')}${av('Stephanie')}${av('Mum')}</span><span class="t"><b>See each other's changes</b>Connect this phone with the trip code</span></button>`;
+  if(!SY.c){const w=syWho();return w?`<button class="sybar" id="syBar">${av(w)}<span class="t"><b>You're ${esc(w)}</b>${SY.joining?'Connecting…':'Can\'t connect right now · will retry'}</span></button>`
+    :`<button class="sybar" id="syBar"><span class="avs">${av('Jason')}${av('Stephanie')}</span><span class="t"><b>See each other's changes</b>Tap to pick your name</span></button>`;}
   const l=SY.c.log.filter(e=>e.by!==SY.c.who),last=l[l.length-1],nw=l.filter(e=>e.n>(SY.c.seen||0)).length;
   return `<button class="sybar" id="syBar">${av(last?last.by:SY.c.who)}<span class="t"><b>${last?esc(syText(last)):'No changes from the others yet'}</b>${esc(syStatus())}</span>${nw?`<span class="new">${nw} new</span>`:''}</button>`;}
-function syBar(){const h=$('sySlot');if(!h)return;h.innerHTML=syBarHTML();const b=$('syBar');if(b)b.onclick=()=>SY.c&&SY.state!=='code'?openActivity():openConnect();}
-function openConnect(){let who=SY.c?SY.c.who:'Jason';const old=SY.c;
-  openSheet(`<h3 id="asH">Connect this phone</h3><p>Everyone who enters the same trip code sees the same 打卡 stamps, plan and ♡ list. Your location is never shared.</p>
-    <span class="lbl">Who uses this phone?</span><div class="sywho" id="syWho">${Object.keys(WHO).map(w=>`<button data-w="${w}">${w}</button>`).join('')}</div>
-    <label class="lbl" for="syCode">Trip code</label><input class="sycode" id="syCode" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${old?esc(old.code):''}">
-    <p class="syerr" id="syErr" role="alert"></p><div class="grid"><button class="btn pri" id="syGo">Connect</button><button class="btn out" data-close>Cancel</button></div>`,close=>{
-    const mark=()=>$('syWho').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===who));mark();
-    $('syWho').querySelectorAll('button').forEach(b=>b.onclick=()=>{who=b.dataset.w;mark();});
-    $('syGo').onclick=async()=>{const code=$('syCode').value.trim(),err=$('syErr'),go=$('syGo');if(!code){err.textContent='Enter the trip code.';return;}
-      go.disabled=true;err.textContent='Checking…';
-      try{const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({code,ver:SHEET_STAMP,ops:[]})});
-        if(r.status===401){err.textContent='That code isn\'t right. Check it and try again.';go.disabled=false;return;}
-        if(!r.ok)throw 0;const j=await r.json(),top=j.log.length?j.log[j.log.length-1].n:0;
-        SY.c={code,who,rev:j.rev,fields:j.fields,log:j.log,lastN:top,seen:top,pending:old?old.pending:[],last:Date.now(),skew:Math.abs(j.now-Date.now())>5000?j.now-Date.now():0};
-        SY.hold=null;SY.state='ok';syFirst();syStore();close();toast('Connected as '+who);setTimeout(syApply,350);syncNow();
-      }catch(e){err.textContent='Can\'t reach the sync service. Try mobile data instead of Wi-Fi.';go.disabled=false;}};});}
+function syBar(){const h=$('sySlot');if(!h)return;h.innerHTML=syBarHTML();const b=$('syBar');if(b)b.onclick=()=>SY.c?openActivity():openWho();}
+/* no code and no sign-in: each phone picks a name once and remembers it */
+const SYW='cq-trip-who',WHOZ={Mum:'Stephanie\'s mum'};
+const syWho=()=>{if(SY.c)return SY.c.who;try{const w=localStorage.getItem(SYW);return WHO[w]?w:null;}catch(e){return null;}};
+function openWho(){const cur=syWho();
+  openSheet(`<h3 id="asH">${cur?'Change name':'Who\'s this?'}</h3><p>Pick your name so the others can see who stamped or moved what. This phone remembers it.</p>
+    <div class="sywho" id="syWho">${Object.keys(WHO).map(w=>`<button data-w="${w}" aria-pressed="${w===cur}">${av(w)}<span>${esc(WHOZ[w]||w)}</span></button>`).join('')}</div>
+    <div class="grid"><button class="btn out full" data-close>${cur?'Cancel':'Not now'}</button></div>`,close=>{
+    $('syWho').querySelectorAll('button').forEach(b=>b.onclick=()=>{const w=b.dataset.w;try{localStorage.setItem(SYW,w);}catch(e){}close();
+      if(SY.c){SY.c.who=w;syStore();syBar();toast('You\'re '+w+' on this phone');}else syJoin(w,true);});});}
+async function syJoin(who,say){if(SY.c||SY.joining||!who)return;SY.joining=true;syBar();const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+  try{const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ver:SHEET_STAMP,ops:[]}),signal:ctl.signal});if(!r.ok)throw 0;
+    const j=await r.json(),top=j.log.length?j.log[j.log.length-1].n:0;who=syWho()||who;
+    /* don't change the plan under an open menu or a drag */
+    while(!$('as').hidden||document.querySelector('.st.drag'))await new Promise(z=>setTimeout(z,300));
+    SY.c={who,rev:j.rev,fields:j.fields,log:j.log,lastN:top,seen:top,pending:[],last:Date.now(),skew:Math.abs(j.now-Date.now())>5000?j.now-Date.now():0};
+    SY.hold=null;SY.state='ok';const was=sySig(ST);syFirst();syStore();if(say)toast('Hi '+who+'! You\'ll see each other\'s changes now');
+    if(sySig(ST)!==was){const v=document.querySelector('.view:not([hidden])');if(v&&v.id==='vToday')keepScroll(renderToday);else if(v&&v.id==='vPlan')keepScroll(()=>renderPlan(false));else if(v&&v.id==='vMap')renderMap();}
+    setTimeout(syncNow,50);
+  }catch(e){if(say)toast('No connection right now. It will connect by itself later');}
+  finally{clearTimeout(to);SY.joining=false;syBar();}}
+/* ask once the opening, the install hint and any open menu are out of the way */
+function syAsk(){if(SY.c||syWho()||SY.asked)return;if($('fly')||!$('as').hidden||!$('install').hidden||$('vToday').hidden){setTimeout(syAsk,400);return;}SY.asked=true;openWho();}
 /* first time on this phone: send only what this phone itself changed, and never undo what the others already did */
 function syFirst(){const f=SY.c.fields,ns=syNs(),mine=ST,keep=SY.c.pending;SY.c.pending=[];const saved=SY.c.fields;SY.c.fields={};syncRecord();
   SY.c.fields=saved;SY.c.pending=[...keep,...SY.c.pending.filter(o=>!f[o.k]&&(o.v&&!o.v.x))];ST=syBuild();store();}
@@ -1134,9 +1140,9 @@ function openActivity(){const c=SY.c;c.seen=c.lastN||0;syStore();
   const l=[...c.log].reverse();
   openSheet(`<h3 id="asH">Trip changes</h3><p>You're ${esc(c.who)} on this phone. ${esc(syStatus())}</p>
     ${l.length?`<ul class="sylog">${l.map(e=>`<li>${av(e.by)}<span>${esc(syText(e))}<time>${syAgo(e.at)}</time></span></li>`).join('')}</ul>`:'<p>Nothing yet. Stamps, moves and ♡ saves will show up here with who did them.</p>'}
-    <div class="grid" style="margin-top:12px"><button class="btn pri" id="syRef">Check now</button><button class="btn out" data-close>Close</button><button class="btn out full" id="syOff">Disconnect this phone</button></div>`,close=>{
+    <div class="grid" style="margin-top:12px"><button class="btn pri" id="syRef">Check now</button><button class="btn out" data-close>Close</button><button class="btn out full" id="syOff">Not ${esc(c.who)}? Change name</button></div>`,close=>{
     $('syRef').onclick=()=>{close();syncNow();};
-    $('syOff').onclick=()=>{SY.c=null;SY.hold=null;syStore();close();toast('This phone is no longer syncing');syBar();};});syBar();}
+    $('syOff').onclick=openWho;});syBar();}
 /* "Stamped by Stephanie" / "Moved by Jason" under a stop */
 function syByLine(id){if(!syOn())return '';const ns=syNs(),find=k=>{const p=SY.c.pending.find(o=>o.k===k);return p||SY.c.fields[k];},n=w=>w===SY.c.who?'you':esc(w);
   const t=find(ns+'t:'+id),s=find(ns+'s:'+id),out=[];if(t&&t.v)out.push('Stamped by '+n(t.by));if(s&&syLive(s.v))out.push((/^a/.test(id)?'Added by ':'Moved by ')+n(s.by));
@@ -1145,7 +1151,8 @@ async function syBoot(oldBy){try{SY.url=(await fetch('sync.json',{cache:'no-cach
   if(!SY.url)return;try{SY.c=JSON.parse(localStorage.getItem(SYK));}catch(e){}
   if(SY.c){if(SY.c.ver!==SHEET_STAMP){SY.c.pending=SY.c.pending.filter(o=>o.k.startsWith('w:')||o.k.startsWith(syNs()));SY.c.rev=null;if(oldBy){SY.carry=oldBy;syncRecord();SY.carry=null;}SY.c.ver=SHEET_STAMP;syStore();}
     syncNow();}
-  const wake=()=>{if(!document.hidden)syncNow();};document.addEventListener('visibilitychange',wake);addEventListener('online',wake);setInterval(wake,20000);}
+  else if(syWho())syJoin(syWho());else syAsk();
+  const wake=()=>{if(document.hidden)return;if(SY.c)syncNow();else syJoin(syWho());};document.addEventListener('visibilitychange',wake);addEventListener('online',wake);setInterval(wake,20000);}
 
 /* ---------- PLAN ---------- */
 function renderPlan(anim){

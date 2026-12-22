@@ -1,6 +1,5 @@
 // Trip sync: keeps everyone's 打卡 stamps, plan changes and ♡ list the same on every phone.
-// Runs on Vercel. Needs an Upstash Redis database connected to the project and a TRIP_CODE setting (10+ characters).
-const crypto = require('crypto');
+// Runs on Vercel. Needs an Upstash Redis database connected to the project. No sign-in: each phone just picks a name.
 const PEOPLE = ['Jason', 'Stephanie', 'Mum'];
 const ORIGINS = ['https://orangelasagna.github.io'];
 const LOG_MAX = 300, LOG_SEND = 60;
@@ -22,7 +21,6 @@ for _,o in ipairs(ops) do local cur=redis.call('HGET',KEYS[1],o.k)
   if o.l then local i=redis.call('INCR',KEYS[4]);redis.call('RPUSH',KEYS[2],i..'|'..o.l) end end end
 if n>0 then redis.call('LTRIM',KEYS[2],-${LOG_MAX},-1);redis.call('INCR',KEYS[3]) end
 return n`;
-const same = (a, b) => { const h = s => crypto.createHash('sha256').update(String(s)).digest(); return crypto.timingSafeEqual(h(a), h(b)); };
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const PODS = ['Early morning', 'Morning', 'Afternoon', 'Evening', 'Night'];
 
@@ -44,13 +42,12 @@ module.exports = async (req, res) => {
   const origin = req.headers.origin;
   if (ORIGINS.includes(origin)) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin'); }
   res.setHeader('Cache-Control', 'no-store');
-  const d = db(), code = process.env.TRIP_CODE || '';
-  if (req.method === 'GET') return res.status(200).json({ service: 'trip sync', database: !!d, tripCode: code.length >= 10 ? 'set' : code ? 'too short, use 10+ characters' : 'missing' });
+  const d = db();
+  if (req.method === 'GET') return res.status(200).json({ service: 'trip sync', database: !!d });
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-  if (!d || code.length < 10) return res.status(503).json({ error: 'setup' });
+  if (!d) return res.status(503).json({ error: 'setup' });
   let b; try { b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch (e) { b = null; }
-  if (!b || typeof b.code !== 'string') return res.status(400).json({ error: 'bad request' });
-  if (!same(b.code.trim(), code.trim())) { await new Promise(r => setTimeout(r, 1000)); return res.status(401).json({ error: 'code' }); }
+  if (!b || typeof b !== 'object') return res.status(400).json({ error: 'bad request' });
   try {
     const now = Date.now(), ver = String(b.ver || ''), ops = (Array.isArray(b.ops) ? b.ops.slice(0, 200) : []).map(o => clean(o, now)).filter(Boolean);
     const K = ['cq:fields', 'cq:log', 'cq:rev', 'cq:seq'];
