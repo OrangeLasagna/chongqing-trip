@@ -181,11 +181,6 @@ button{cursor:pointer}
 .x-head h1{margin:0;font:400 38px/1 var(--fat)}
 .band{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px -18px 0;padding:8px 18px;background:var(--ink);color:#fff;font:900 14px var(--sign);text-transform:uppercase;letter-spacing:.04em}
 .band small{font:700 12px var(--sign);text-transform:none;letter-spacing:0;opacity:.85}
-.allbtn{display:flex;align-items:center;gap:10px;width:calc(100% - 36px);min-height:48px;margin:12px 18px 0;padding:0 16px;border:0;border-radius:14px;background:var(--ink);color:#fff;text-align:left;box-shadow:3px 3px 0 var(--pink)}
-.allbtn b{font:900 17px var(--zh)}
-.allbtn span{flex:1;font:800 14px var(--sign)}
-.allbtn i{font-style:normal;font:900 18px var(--sign)}
-.allbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--pink)}
 .x-head p{margin:4px 0 0;font:700 14px var(--sign);color:var(--ink2)}
 .x-search{display:flex;align-items:center;gap:10px;height:50px;margin:14px 18px 0;padding:0 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--ink),4px 4px 0 var(--pink)}
 .x-search input{flex:1;border:0;outline:0;background:none;font-size:16px;color:var(--ink)}
@@ -912,7 +907,6 @@ function renderExplore(){
    <div class="x-head"><h1>Explore</h1><p>探索 · your ${base.length} wishlist places</p></div>
    <label class="x-search"><svg class="ic" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16"/></svg><input id="xq" type="search" placeholder="Search a dish, place or area" value="${esc(XS.q)}" aria-label="Search places"></label>
    <div class="x-from"><span>Distances from</span>${sel}</div>
-   <button class="allbtn" id="xAll"><b lang="zh-CN">全部</b><span>${filtered?`See all ${base.length} places · clear filters`:`See all ${base.length} places`}</span><i aria-hidden="true">→</i></button>
    <div class="sec">
     <div style="margin-top:12px">${XS.from==='auto'?originCap(o):XS.from==='next'?`<p class="cap"><span>Measured from <b>${esc(o.name)}</b>, the next station on today's line.</span></p>`:'<p class="cap"><span>Measured from <b>the hotel</b>, like the km column in the spreadsheet.</span></p>'}</div>
     <div class="sec-h"><h2>What are you craving?</h2>${XS.cats.size?'<button class="chip" id="xClr" style="min-height:32px">Clear</button>':''}</div>
@@ -929,7 +923,6 @@ function renderExplore(){
 </div>
     <div style="height:24px"></div></div>`;
   const v=$('vExplore');
-  $('xAll').onclick=()=>{XS.q='';XS.cats.clear();XS.area=null;XS.f.clear();renderExplore();const h=$('xCount');h&&h.scrollIntoView({block:'start',behavior:'smooth'});};
   const qi=$('xq');qi.oninput=()=>{XS.q=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{const pos=qi.selectionStart;keepScroll(renderExplore);const nq=$('xq');nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}},250);};
   $('xFrom').onchange=e=>{XS.from=e.target.value;keepScroll(renderExplore);};
   v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>openCrave(b.dataset.cat,b));
