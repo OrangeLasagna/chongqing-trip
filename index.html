@@ -1141,7 +1141,7 @@ function openActivity(){const c=SY.c;c.seen=c.lastN||0;syStore();
 function syByLine(id){if(!syOn())return '';const ns=syNs(),find=k=>{const p=SY.c.pending.find(o=>o.k===k);return p||SY.c.fields[k];},n=w=>w===SY.c.who?'you':esc(w);
   const t=find(ns+'t:'+id),s=find(ns+'s:'+id),out=[];if(t&&t.v)out.push('Stamped by '+n(t.by));if(s&&syLive(s.v))out.push((/^a/.test(id)?'Added by ':'Moved by ')+n(s.by));
   return out.length?`<span class="byl">${out.join(' · ')}</span>`:'';}
-async function syBoot(oldBy){try{SY.url=(await fetch('sync.json').then(r=>r.json())).url||'';}catch(e){}
+async function syBoot(oldBy){try{SY.url=(await fetch('sync.json',{cache:'no-cache'}).then(r=>r.json())).url||'';}catch(e){}
   if(!SY.url)return;try{SY.c=JSON.parse(localStorage.getItem(SYK));}catch(e){}
   if(SY.c){if(SY.c.ver!==SHEET_STAMP){SY.c.pending=SY.c.pending.filter(o=>o.k.startsWith('w:')||o.k.startsWith(syNs()));SY.c.rev=null;if(oldBy){SY.carry=oldBy;syncRecord();SY.carry=null;}SY.c.ver=SHEET_STAMP;syStore();}
     syncNow();}
